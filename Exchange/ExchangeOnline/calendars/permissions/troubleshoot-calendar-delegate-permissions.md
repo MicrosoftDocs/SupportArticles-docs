@@ -1,5 +1,5 @@
 ---
-title: Troubleshoot and resolve calendar and delegate permission issues
+title: Resolve calendar and delegate permission issues
 description: Exchange administrators can use this article to find a matching symptom or error message and follow the linked resolution.
 author: cloud-writer
 ms.author: meerak
@@ -15,18 +15,22 @@ search.appverid:
   - MET150
 appliesto: 
   - Exchange Online
-ms.date: 10/07/2026
+ms.date: 11/28/2026
 ms.service: exchange-online
 ai-usage: ai-assisted
 ---
 
-# Troubleshoot and resolve calendar and delegate permission issues
+# Resolve calendar and delegate permission issues
 
 ## Summary
 
-Find the symptom or error message that matches your issue, and follow the linked article to resolve it. 
+This article helps Exchange administrators find troubleshooting guidance for [calendar and delegate permissions](/exchange/collaboration-exo/shared-calendars/understand-calendar-delegate-permissions), including delegate access and meeting-request delivery. Find the symptom or error message that matches your issue, and then follow the linked article to resolve it.
+
+For sharing invitations, shared-calendar synchronization, external access, publishing, and API errors, see [Resolve shared calendar issues](../sharing/resolve-calendar-share.md).
 
 ## Calendar permission issues
+
+For procedures to make approved access changes, see [Manage calendar permissions in Exchange Online](/exchange/collaboration-exo/shared-calendars/manage-calendar-permissions).
 
 | If you see this | Use this fix |
 |---|---|
@@ -47,10 +51,4 @@ Find the symptom or error message that matches your issue, and follow the linked
 | Full Access and delegate permissions conflict on a legacy shared calendar | [Resolve Full Access and delegate conflicts on legacy calendars](fix-full-access-delegate-conflicts.md) |
 | Delegate access fails across the Exchange hybrid boundary | [Resolve Outlook delegate failures in Exchange hybrid](fix-hybrid-delegate-failures.md) |
 
-## Learn more about calendar permissions
-
-For more information about calendar and delegate permissions, see:
-
-- [Understand calendar and delegate permissions in Exchange Online](/exchange/collaboration-exo/shared-calendars/understand-calendar-delegate-permissions)
-- [Manage calendar permissions in Exchange Online](/exchange/collaboration-exo/shared-calendars/manage-calendar-permissions)
-- [Validate calendar permissions in Exchange Online](/exchange/collaboration-exo/shared-calendars/validate-calendar-permissions)
+After an approved permission change, use [Validate calendar permissions in Exchange Online](/exchange/collaboration-exo/shared-calendars/validate-calendar-permissions) to confirm the intended access.
