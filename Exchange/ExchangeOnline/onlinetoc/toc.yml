@@ -180,10 +180,52 @@ items:
               href: ../calendars/cdl/get-meeting-id.md
         - name: Sharing
           items:
+            - name: Calendar ICS imports fail because of size or destination
+              href: ../calendars/sharing/calendar-import-fails.md
+            - name: Calendar sharing invitation has no Accept button or returns an error
+              href: ../calendars/sharing/sharing-invitation-modified.md
+            - name: Concurrent shared calendar changes fail
+              href: ../calendars/sharing/concurrent-calendar-updates-fail.md
+            - name: Delegate without private-item access can see a private event body
+              href: ../calendars/sharing/private-event-body-visible.md
+            - name: Events deleted by an Author reappear in a modern shared calendar
+              href: ../calendars/sharing/author-deleted-events-reappear.md
+            - name: External calendar sharing invitations return validation errors
+              href: ../calendars/sharing/external-sharing-invitation-fails.md
+            - name: External shared calendar availability or details aren't available
+              href: ../calendars/sharing/external-calendar-details-unavailable.md
+            - name: Internet Calendar subscription fails or its folder is missing
+              href: ../calendars/sharing/internet-calendar-subscription-fails.md
+            - name: Legacy MAPI shared calendar updates or permission changes are delayed
+              href: ../calendars/sharing/legacy-shared-calendar-updates-delayed.md
+            - name: Microsoft Graph shared calendar requests fail
+              href: ../calendars/sharing/graph-shared-calendar-errors.md
+            - name: Modern shared calendar stops updating or has missing events
+              href: ../calendars/sharing/shared-calendar-updates-delayed.md
+            - name: Publish calendar option is missing or publishing is disabled
+              href: ../calendars/sharing/calendar-publish-option-missing.md
             - name: Resolve issues with calendar sharing in classic Outlook for Windows
               href: ../calendars/sharing/resolve-legacy-calendar-share-issues.md
             - name: Resolve issues with modern calendar sharing
               href: ../calendars/sharing/resolve-modern-calendar-share-issues.md              
+            - name: Shared calendar cancellation edits, delayed sending, or automatic acceptance don't work
+              href: ../calendars/sharing/shared-calendar-feature-limitations.md
+            - name: Shared calendar changes disappear or an editor can't save changes
+              href: ../calendars/sharing/shared-calendar-changes-not-saved.md
+            - name: Shared calendar events differ between Outlook clients
+              href: ../calendars/sharing/calendar-differs-between-clients.md
+            - name: Shared calendar is blank, won't open, or doesn't show REST
+              href: ../calendars/sharing/shared-calendar-not-rest.md
+            - name: Shared calendar is missing old events or shows limited history
+              href: ../calendars/sharing/shared-calendar-history-missing.md
+            - name: Shared calendar meetings appear only after Update Folder
+              href: ../calendars/sharing/shared-calendar-updates-only-after-refresh.md
+            - name: Special characters are corrupted in delegate meeting subjects
+              href: ../calendars/sharing/delegate-subject-characters-corrupted.md
+            - name: Subscribed Internet Calendar updates are delayed or incomplete
+              href: ../calendars/sharing/internet-calendar-updates-delayed.md
+            - name: Troubleshoot shared calendar issues
+              href: ../calendars/sharing/resolve-calendar-share.md
         - name: Permissions
           items:
             - name: Fix corrupt calendar permission entries
