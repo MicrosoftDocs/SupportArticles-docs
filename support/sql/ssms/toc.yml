@@ -15,8 +15,6 @@ items:
   href: error-when-you-save-table.md
 - name: Unable to modify table - Timeout Expired
   href: error-modify-large-table-using-ssms.md
-- name: Uninstall SQL Server Management Studio
-  href: uninstall-management-studio.md
 - name: Various errors when updating rows in a table
   href: error-use-ssms-update-row-table.md
 - name: SQL Agent (Jobs, Alerts, Operators)
