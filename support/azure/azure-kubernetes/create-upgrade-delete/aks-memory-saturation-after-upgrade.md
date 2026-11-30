@@ -1,12 +1,12 @@
 ---
 title: Memory saturation occurs after upgrade to Kubernetes 1.25 in AKS
 description: Fix pod failures caused by memory saturation and out-of-memory errors after you upgrade an AKS cluster to Kubernetes 1.25.x. Learn the causes and solutions.
-ms.date: 11/09/2026
+ms.date: 11/26/2026
 ms.topic: troubleshooting
 manager: dcscontentpm
 author: kaushika-msft
 ms.author: kaushika
-ms.reviewer: aritraghosh, cssakscic, v-leedennis, momajed, kaushika
+ms.reviewer: aritraghosh, cssakscic, v-leedennis, momajed, kaushika, mariusbutuc
 ms.service: azure-kubernetes-service
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
 ai-usage: ai-assisted
