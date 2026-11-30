@@ -1,9 +1,9 @@
 ---
 title: Troubleshoot the VMExtensionProvisioningTimeout error code
 description: Fix the VMExtensionProvisioningTimeout error in AKS. Learn to identify the cause and resolve the issue quickly.
-ms.date: 09/20/2024
+ms.date: 11/26/2026
 editor: v-jsitser
-ms.reviewer: rissing, chiragpa, erbookbi, mariochaves, v-leedennis, v-weizhu
+ms.reviewer: rissing, chiragpa, erbookbi, mariochaves, v-leedennis, v-weizhu, mariusbutuc
 ms.service: azure-kubernetes-service
 #Customer intent: As an Azure Kubernetes user, I want to troubleshoot the VMExtensionProvisioningTimeout error code so that I can successfully create and deploy an Azure Kubernetes Service (AKS) cluster.
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
