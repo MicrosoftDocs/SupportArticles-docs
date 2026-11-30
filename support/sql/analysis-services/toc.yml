@@ -29,8 +29,6 @@ items:
   href: mdx-query-contains-aggregate-returns-error.md
 - name: MDX query with calculated measure runs slowly
   href: mdx-query-calculated-measure-run-slow.md
-- name: No properties and members of Dimension Hierarchy
-  href: no-dimension-hierarchy-properties.md
 - name: NA returns when you run a multi-subselect query
   href: na-returns-run-a-multi-subselect-query.md
 - name: Perform a distributed query with OLAP Server
