@@ -6176,8 +6176,7 @@
     },
     {
       "source_path": "support/sql/admin/error-backing-up-memory-database.md",
-      "redirect_url": "/troubleshoot/sql/database-engine/backup-restore/error-backing-up-memory-database",
-      "redirect_document_id": true
+      "redirect_url": "/previous-versions/troubleshoot/sql/backup-restore/error-backing-up-memory-database"
     },
     {
       "source_path": "support/sql/admin/error-when-you-create-a-snapshot.md",
@@ -16737,6 +16736,18 @@
     {
       "source_path": "support/dynamics-365/supply-chain/inventory/reverse-report-as-finished-creates-open-transaction.md",
       "redirect_url": "/dynamics365/supply-chain/production-control/report-production-orders-as-finished#inventory-dimensions-when-you-reverse-reporting-as-finished"
+    },
+    {
+      "source_path": "support/sql/analysis-services/no-dimension-hierarchy-properties.md",
+      "redirect_url": "/previous-versions/troubleshoot/sql/analysis-services/no-dimension-hierarchy-properties"
+    },
+    {
+      "source_path": "support/sql/database-engine/backup-restore/error-backing-up-memory-database.md",
+      "redirect_url": "/previous-versions/troubleshoot/sql/backup-restore/error-backing-up-memory-database"
+    },
+    {
+      "source_path": "support/sql/ssms/uninstall-management-studio.md",
+      "redirect_url": "/previous-versions/troubleshoot/sql/tools/uninstall-management-studio"
     }
   ]
 }
