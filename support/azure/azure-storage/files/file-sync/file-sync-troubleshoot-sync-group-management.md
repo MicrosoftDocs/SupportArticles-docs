@@ -173,13 +173,38 @@ On the server that's showing as "Appears offline" in the portal, look at event I
 
     Open Task Manager on the server and verify the Storage Sync Monitor (*AzureStorageSyncMonitor.exe*) process is running. If the process isn't running, first try restarting the server. If restarting the server doesn't resolve the issue, upgrade to the latest Azure File Sync [agent version](/azure/storage/file-sync/file-sync-release-notes) and verify the server has sufficient system resources.
 
-- If "GetNextJob completed with status: -2134347756" is logged, the server is unable to communicate with the Azure File Sync service due to a firewall, proxy, or TLS cipher suite order configuration.
+- If "GetNextJob completed with status: -2134347756" (`0x80C87014`) is logged, the server can't communicate with the Azure File Sync service. Possible causes include firewall, proxy, or TLS settings.
 
   - If the server is behind a firewall, verify port 443 outbound is allowed. If the firewall restricts traffic to specific domains, confirm the domains listed in the Firewall [documentation](/azure/storage/file-sync/file-sync-firewall-and-proxy#firewall) are accessible.
   - If the server is behind a proxy, configure the machine-wide or app-specific proxy settings by following the steps in the Proxy [documentation](/azure/storage/file-sync/file-sync-firewall-and-proxy#proxy).
   - Use the `Test-StorageSyncNetworkConnectivity` cmdlet to check network connectivity to the service endpoints.
   
     To learn more, see [Test network connectivity to service endpoints](/azure/storage/file-sync/file-sync-firewall-and-proxy#test-network-connectivity-to-service-endpoints).
+
+  - If the exception in event ID 9301 also includes `Could not create SSL/TLS secure channel. Status: SecureChannelFailure`, check the System event log for Schannel events at the time of the failure. If the events indicate a certificate or trust problem, investigate that problem instead of changing TLS settings.
+
+    On Windows Server 2022 or later, use Registry Editor to check the following values under `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\.NETFramework\v4.0.30319`:
+
+    | Value name | Expected type | Expected data |
+    | --- | --- | --- |
+    | `SystemDefaultTlsVersions` | `REG_DWORD` | `1` |
+    | `SchUseStrongCrypto` | `REG_DWORD` | `1` |
+
+    Missing values alone don't establish the cause. If troubleshooting indicates that a value needs to be corrected, record whether it exists and, if it does, record its current type and data.
+
+    > [!WARNING]
+    > Back up the registry key and make sure you can restore it before making changes. These settings can affect other .NET Framework applications on the server.
+
+    In an elevated 64-bit PowerShell session, run only the command for each value that needs to be corrected:
+
+    ```powershell
+    New-ItemProperty 'HKLM:\SOFTWARE\Microsoft\.NETFramework\v4.0.30319' -Name SchUseStrongCrypto -PropertyType DWord -Value 1 -Force
+    New-ItemProperty 'HKLM:\SOFTWARE\Microsoft\.NETFramework\v4.0.30319' -Name SystemDefaultTlsVersions -PropertyType DWord -Value 1 -Force
+    ```
+
+    After making a change, restart the `FileSyncSvc` service and verify that a new event ID 9301 reports `GetNextJob completed with status: 0`.
+
+    On Windows Server 2016 or 2019, the Azure File Sync agent explicitly selects the TLS protocols for management connections, so these registry settings don't affect TLS protocol selection for those connections.
 
   - If the TLS cipher suite order is configured on the server, you can use group policy or TLS cmdlets to add cipher suites:
     - To use group policy, see [Configuring TLS Cipher Suite Order by using Group Policy](/windows-server/security/tls/manage-tls#configuring-tls-cipher-suite-order-by-using-group-policy).
