@@ -153,12 +153,12 @@ items:
     href: performance/troubleshoot-blocking-caused-compile-locks.md
   - name: Troubleshoot entire SQL Server or application appears slow
     href: performance/troubleshoot-entire-sqlserver-slow.md
+  - name: Troubleshoot long-running queries
+    href: performance/troubleshoot-never-ending-query.md
   - name: Troubleshoot performance issues with narrow and wide plans
     href: performance/troubleshoot-performance-narrow-vs-wide-plans.md
   - name: Troubleshoot performance problems after a SQL Server version upgrade
     href: performance/troubleshoot-performance-version-upgrade.md
-  - name: Troubleshoot queries that seem to never end
-    href: performance/troubleshoot-never-ending-query.md
   - name: Troubleshoot slow queries affected by Optimizer Timeout
     href: performance/troubleshoot-optimizer-timeout-performance.md
   - name: Troubleshoot slow-running queries

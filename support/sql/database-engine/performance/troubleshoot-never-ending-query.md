@@ -1,17 +1,17 @@
 ---
-title: Troubleshoot Queries That Seem Never to End in SQL Server
-description: Provides steps to help you identify and resolve issues in which a query runs for a long time in SQL Server.
-ms.date: 08/08/2025
+title: Diagnose Long-Running SQL Server Queries
+description: Learn how to identify SQL Server queries that keep using CPU, collect and compare execution plans, and troubleshoot queries that seem to run endlessly.
+ms.date: 11/30/2026
 ms.custom: sap:SQL resource usage and configuration (CPU, Memory, Storage)
 ms.reviewer: shaunbe, v-jayaramanp, jopilov
-author: pijocoder
-ms.author: jopilov
-ms.topic: troubleshooting-problem-resolution
+ai-usage: ai-assisted
 ---
 
-# Troubleshoot queries that seem to run endlessly in SQL Server
+# Troubleshoot long-running SQL Server queries
 
-This article provides troubleshooting guidance for issues in which a Microsoft SQL Server query takes an excessive amount of time to end (hours or days).
+## Summary
+
+Long-running SQL Server queries can seem to run endlessly when they keep using CPU during execution or compilation. Learn how to distinguish CPU activity from resource waits and compare execution plans to identify the cause.
 
 ## Symptoms
 
@@ -34,7 +34,7 @@ Common causes of long-running (never-ending) queries include:
 
 ## Solution
 
-### Step 1: Discover never-ending queries
+### Step 1: Identify long-running queries by CPU and wait time
 
 Look for a never-ending query that's running on the system. You have to determine whether a query has a long execution time, a long wait time (stuck on a bottleneck), or a long compilation time.
 
@@ -113,7 +113,7 @@ In this situation, the query is reading rows, joining, processing results, calcu
 > [!NOTE]
 > Changes in `logical_reads` aren't relevant in this case because some CPU-bound T-SQL requests, such as performing computations or a `WHILE` loop, might not do any logical reads at all.
 
-If the slow query meets these criteria, focus on reducing its runtime. Typically, reducing runtime involves reducing the number of rows that the query has to process throughout its life by applying indexes, rewriting the query, or updating statistics. For more information, see the [Resolution](#step-4-resolution) section.
+If the slow query meets these criteria, focus on reducing its runtime. Typically, reducing runtime involves reducing the number of rows that the query has to process throughout its life by applying indexes, rewriting the query, or updating statistics. For more information, see [Step 4: Reduce query execution time](#step-4-reduce-query-execution-time).
 
 ##### Long wait time
 
@@ -131,7 +131,7 @@ To troubleshoot queries that are long because of waits, see [Troubleshoot slow-r
 
 On rare occasions, you might observe that the CPU usage increases continuously over time but isn't driven by the query execution. Instead, an excessively long compilation (the parsing and compiling of a query) might be the cause. In these cases, check the `transaction_name` output column for a value of `sqlsource_transform`. This transaction name indicates a compilation.
 
-### Step 2: Collect diagnostic logs manually
+### Step 2: Capture query execution plans
 
 After you determine that a never-ending query exists on the system, you can collect the query's plan data to troubleshoot further. To collect the data, use one of the following methods, depending on your version of SQL Server.
 
@@ -320,18 +320,18 @@ To identify the slow steps in the query, follow these steps:
     SELECT * FROM sys.dm_exec_query_statistics_xml (<session_id>)
     ```
 
-1. Select the XML link in the `query_plan` column. After the graphical query plan opens in a new window, right-click it, and then select **Save Execution Plan As...**. Repeat these steps to capture three or four snapshots, one minute apart, to obtain sufficient data for analysis. Specifically, you can compare the row count (actual number of rows) for each operator over time to learn which operators are showing a significant increase in row count (by million or more).
+1. Select the XML link in the `query_plan` column. When the graphical query plan opens in a new window, select and hold (or right-click) the plan, and select **Save Execution Plan As...**. Capture three or four snapshots, one minute apart. Compare the actual row count for each operator over time to identify increases of a million or more rows.
 
     > [!NOTE]
-    > If you aren't getting any output from `sys.dm_exec_query_statistics_xml`, you can check whether the database option `LAST_QUERY_PLAN_STATS` is disabled by running the following command:
+    > If `sys.dm_exec_query_statistics_xml` returns no output, run the following query in the database where the affected query runs. Check whether `LIGHTWEIGHT_QUERY_PROFILING` is disabled.
     >
     > ```sql
     > SELECT name, value, value_for_secondary, is_value_default 
     > FROM sys.database_scoped_configurations
-    > WHERE name = 'LAST_QUERY_PLAN_STATS'
+    > WHERE name = 'LIGHTWEIGHT_QUERY_PROFILING'
     > ```
     >
-    > You can enable the last query plan statistics at the database level by running `ALTER DATABASE SCOPED CONFIGURATION SET LAST_QUERY_PLAN_STATS = ON`.
+    > To enable lightweight profiling for that database, run `ALTER DATABASE SCOPED CONFIGURATION SET LIGHTWEIGHT_QUERY_PROFILING = ON`.
 
 ---
 
@@ -348,11 +348,11 @@ You can use [SQL LogScout](https://github.com/microsoft/SQL_LogScout/releases) t
 
 SQL LogScout captures at least three query plans for each high-CPU-consuming query. You can find file names that resemble `servername_datetime_NeverEnding_statistics_QueryPlansXml_Startup_sessionId_#.sqlplan`. You can use these files in the next step when you review plans to identify the reason for long query execution.
 
-### Step 3: Review the collected plans
+### Step 3: Compare execution plans and actual row counts
 
 This section discusses how to review the collected data. It uses the multiple XML query plans (using extension `.sqlplan`) that are collected in Microsoft SQL Server 2016 SP1 and later builds and versions.
 
-[Compare execution plans](/sql/relational-databases/performance/compare-execution-plans#to-compare-execution-plans) by following these steps:
+[Compare execution plans](/sql/relational-databases/performance/compare-execution-plans#compare-execution-plans-1) by following these steps:
 
 1. Open a previously saved query execution plan file (`.sqlplan`).
 
@@ -364,11 +364,11 @@ This section discusses how to review the collected data. It uses the multiple XM
 
 1. Compare the second and third plans to learn whether the largest flow of rows occurs in the same operators.
 
-   For example:
+   For example, the **Properties** pane shows that the **Nested Loops** operator processes 25,951,731 actual rows in the top plan and 805,235,849 in the bottom plan.
 
-   :::image type="content" source="media/troubleshoot-never-ending-query/query-plan-comparison.png" alt-text="Screenshot that shows comparing query plans in SSMS." lightbox="media/troubleshoot-never-ending-query/query-plan-comparison.png":::
+   :::image type="content" source="media/troubleshoot-never-ending-query/query-plan-comparison.png" alt-text="Screenshot of SQL Server Management Studio comparing actual row counts for the Nested Loops operator in two plans." lightbox="media/troubleshoot-never-ending-query/query-plan-comparison.png":::
 
-### Step 4: Resolution
+### Step 4: Reduce query execution time
 
 1. Make sure that statistics are updated for the tables that are used in the query.
 
