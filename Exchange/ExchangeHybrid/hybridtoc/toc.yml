@@ -108,6 +108,7 @@ items:
           href: ../calendars/only-can-see-availability-info-of-resource-when-scheduling-meeting.md
         - name: Policy doesn't allow granting permissions
           href: ../calendars/policy-permissions-issue.md
+        - name: Free/busy is unavailable across premises
         - name: Resolve Outlook delegate failures in Exchange hybrid
           href: ../calendars/fix-hybrid-delegate-failures.md             
         - name: Troubleshoot free/busy issues
