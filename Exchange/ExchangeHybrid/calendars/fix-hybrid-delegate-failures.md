@@ -55,5 +55,5 @@ Have the delegate open the mailbox owner's calendar, create a test meeting, and 
 
 ## More information
 
-- [Fix a delegate settings save error](fix-delegate-settings-save-error.md)
-- [Resolve Full Access and delegate conflicts](fix-full-access-delegate-conflicts.md)
+- [Fix a delegate settings save error](/troubleshoot/exchange/calendars/permissions/fix-delegate-settings-save-error)
+- [Resolve Full Access and delegate conflicts](/troubleshoot/exchange/calendars/permissions/fix-full-access-delegate-conflicts)
