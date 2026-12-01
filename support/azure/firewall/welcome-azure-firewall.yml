@@ -24,3 +24,5 @@ landingContent:
         links:
           - text: Azure Firewall known issues and limitations
             url: firewall-known-issues.md
+          - text: Troubleshoot common Azure Firewall issues
+            url: troubleshoot-common-issues.md
