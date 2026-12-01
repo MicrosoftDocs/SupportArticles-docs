@@ -1,39 +1,41 @@
 ---
-title: Troubleshoot slow queries due to query optimizer timeout
-description: Introduces how Optimizer Timeout can affect query performance and how to optimize the performance.
-ms.date: 11/10/2022
+title: Query Optimizer Timeout and Slow Queries
+description: Learn how to identify a query optimizer timeout in a SQL Server execution plan and troubleshoot slow queries when the optimizer stops exploring plans.
+ms.date: 11/30/2026
 ms.custom: sap:SQL resource usage and configuration (CPU, Memory, Storage)
-author: PijoCoder 
-ms.author: jopilov
+ms.reviewer: jopilov
+ai-usage: ai-assisted
 ---
 
 # Troubleshoot slow queries affected by query optimizer timeout
 
 _Applies to:_ &nbsp; SQL Server
 
-This article introduces Optimizer Timeout, how it can affect query performance, and how to optimize the performance.
+## Summary
 
-## What is Optimizer Timeout?
+A query optimizer timeout in SQL Server occurs when the optimizer reaches its task threshold before considering all possible execution plans. It doesn't necessarily slow down a query. Learn how to identify the timeout in an execution plan and troubleshoot it if the query runs slowly.
 
-SQL Server uses a cost-based _Query Optimizer_ (QO). For information on QO, see [Query processing architecture guide](/sql/relational-databases/query-processing-architecture-guide). A cost-based Query Optimizer selects a query execution plan with the lowest cost after it has built and assessed multiple query plans. One of the objectives of SQL Server Query Optimizer is to spend a reasonable time in query optimization compared to query execution. Optimizing a query should be much faster than executing it. To accomplish this target, QO has a built-in threshold of tasks to consider before it stops the optimization process. When the threshold is reached before QO has considered all the possible plans, it reaches the Optimizer Timeout limit. An Optimizer Timeout event is reported in the query plan as **TimeOut** under **Reason For Early Termination of Statement Optimization**. It's important to understand that this threshold isn't based on clock time but on the number of possibilities considered by the optimizer. In current SQL Server QO versions, over a half million tasks are considered before a timeout is reached.
+## What is a query optimizer timeout?
 
-The Optimizer Timeout is designed into SQL Server, and in many cases, it isn't a factor affecting query performance. However, in some cases, the SQL query plan choice may be negatively affected by the Optimizer Timeout, and slower query performance could result. When you encounter such issues, understanding the Optimizer Timeout mechanism and how complex queries can be affected can help you troubleshoot and improve your query speed.
+SQL Server uses a cost-based query optimizer (QO). It builds and evaluates multiple execution plans, then selects the one with the lowest estimated cost. For more information, see the [Query processing architecture guide](/sql/relational-databases/query-processing-architecture-guide).
 
-The result of reaching the Optimizer Timeout threshold is that SQL Server hasn't considered the entire set of possibilities for optimization. That is, it may have missed plans that could produce shorter execution times. QO will stop at the threshold and consider the least-cost query plan at that point, even though there may be better, unexplored options. Keep in mind that the plan selected after an Optimizer Timeout is reached can produce a reasonable execution duration for the query. However, in some cases, the selected plan might result in a query execution that's suboptimal.
+To limit the time it spends optimizing a query relative to executing it, the optimizer stops exploring plans when it reaches a task threshold. The threshold is based on the number of possibilities the optimizer considers, not on elapsed time. Under normal settings, the optimizer's task budget can exceed half a million tasks. However, the threshold can be lower depending on the estimated cost of the best plan found so far, and a query with a low estimated plan cost can reach an optimizer timeout after only a few thousand tasks.
 
-## How to detect an Optimizer Timeout?
+If the optimizer reaches the threshold before it considers all possible plans, it reports a timeout in the query plan. It uses the lowest-cost plan it found. That plan might perform well, but the optimizer might not have explored a plan that would run faster.
 
-Here are symptoms that indicate an Optimizer Timeout:
+## Detect a query optimizer timeout in an execution plan
+
+The following signs can help you identify an optimizer timeout:
 
 - **Complex query**
 
-  You have a complex query that involves lots of joined tables (for example, eight or more tables are joined).
+  The query joins many tables, such as eight or more.
 - **Slow query**
 
-  The query may run slowly or slower than it runs on another SQL Server version or system.
-- **Query plan shows StatementOptmEarlyAbortReason=Timeout**
+  The query might run slowly or take longer than it does on another SQL Server version or system.
+- **Timeout in the query plan**
 
-  - The query plan shows `StatementOptmEarlyAbortReason="TimeOut"` in the XML query plan.
+  - The XML query plan shows `StatementOptmEarlyAbortReason="TimeOut"`.
 
     ```xml
     <?xml version="1.0" encoding="utf-16"?>
@@ -48,11 +50,11 @@ Here are symptoms that indicate an Optimizer Timeout:
     <BatchSequence>
     ```
 
-  - Check the properties of the left-most plan operator in Microsoft SQL Server Management Studio. You can see the value of **Reason For Early Termination of Statement Optimization** is **TimeOut**.
+  - In SQL Server Management Studio, check the properties of the leftmost plan operator for **Reason For Early Termination Of Statement Optimization**. In the screenshot, the value is **Time Out**.
 
-    :::image type="content" source="media/troubleshoot-optimizer-timeout-performance/opitmizer-timeout-in-query-plan-ssms.png" alt-text="Screenshot that shows the optimizer timeout in query plan in SSMS.":::
+    :::image type="content" source="media/troubleshoot-optimizer-timeout-performance/opitmizer-timeout-in-query-plan-ssms.png" alt-text="Screenshot of SQL Server Management Studio with the early termination reason highlighted next to Time Out.":::
 
-## What causes an Optimizer Timeout?
+## What causes a query optimizer timeout?
 
 There's no simple way to determine what conditions would cause the optimizer threshold to be reached or exceeded. The following sections are some factors that affect how many plans are explored by QO when looking for the best plan.
 
@@ -64,7 +66,8 @@ There's no simple way to determine what conditions would cause the optimizer thr
   - Join `Table1` with `Table3` and the result with `Table2`
   - Join `Table2` with `Table3` and the result with `Table1`
 
-  **Note:** The larger the number of tables is, the larger the possibilities are.
+  > [!NOTE]
+  > The larger the number of tables is, the larger the possibilities are.
 
 - What heap or binary tree (HoBT) access structure to use to retrieve the rows from a table?
 
@@ -98,9 +101,10 @@ While the following factors will reduce the number of access methods considered 
 - Existences of constraints
 - Combinations of well-designed and up-to-date statistics
 
-**Note:** The fact that QO reaches the threshold doesn't mean it will end up with a slower query. In most cases, the query will perform well, but in some cases, you may see a slower query execution.
+> [!NOTE]
+> The fact that QO reaches the threshold doesn't mean it will end up with a slower query. In most cases, the query will perform well, but in some cases, you may see a slower query execution.
 
-### Example of how the factors are considered
+### Example: Count possible execution plans for a join
 
 To illustrate, let's take an example of a join between three tables (`t1`, `t2`, and `t3`) and each table has a clustered index and a nonclustered index.
 
@@ -136,9 +140,9 @@ Multiply all these above, and we can get the number of possible plans: 2\*n!\*12
 
 Note that the above calculations illustrate the worst-case scenario. As we have pointed out, there are factors that will reduce the number of possibilities, such as filter predicates, statistics, and constraints. For example, a filter predicate and updated statistics will reduce the number of physical access methods because it may be more efficient to use an index seek than a scan. This will also lead to a smaller selection of joins and so on.
 
-## Why do I see an Optimizer Timeout with a simple query?
+## Why can a simple query reach an optimizer timeout?
 
-Nothing with Query Optimizer is simple. There are many possible scenarios, and the degree of complexity is so high that it's hard to grasp all the possibilities. The Query Optimizer may dynamically set the timeout threshold based on the cost of the plan found at a certain stage. For example, if a plan that appears relatively efficient is found, the task limit to search for a better plan may be reduced. Therefore, underestimated [cardinality estimation](/sql/relational-databases/performance/cardinality-estimation-sql-server) (CE) may be one scenario for hitting an Optimizer Timeout early. In this case, the focus of the investigation is CE. It's a rarer case compared with the scenario about running a complex query that's discussed in the previous section, but it's possible.
+The query optimizer might adjust the timeout threshold based on the cost of the plan it has found so far. For example, if it finds a plan that appears relatively efficient, it might reduce the number of tasks it uses to look for a better plan. If the [cardinality estimate](/sql/relational-databases/performance/cardinality-estimation-sql-server) is too low, the optimizer might reach the threshold early. In this case, focus your investigation on cardinality estimation (CE). This scenario is less common than a timeout for a complex query.
 
 ## Resolutions
 
@@ -150,7 +154,7 @@ Try the following steps if you find the need to tune and optimize.
 
 Check if you can execute the same query with the same data set on a different build of SQL Server, using a different CE configuration, or on a different system (hardware specifications). A guiding principle in performance tuning is "there's no performance problem without a baseline." Therefore it would be important to establish a baseline for the same query.
 
-### Step 2: Look for "hidden" conditions that lead to the Optimizer Timeout
+### Step 2: Look for hidden joins that can lead to an optimizer timeout
 
 Examine your query in detail to determine its complexity. Upon initial examination, it may not be obvious that the query is complex and involves many joins. A common scenario here is that views or table-valued functions are involved. For example, on the surface, the query may appear to be simple because it joins two views. But when you examine the queries inside the views, you may find that each view joins seven tables. As a result, when the two views are joined, you end up with a 14-table join. If your query uses the following objects, drill down into each object to see what the underlying queries inside it look like:
 
@@ -306,7 +310,7 @@ If you determine that a particular baseline plan you get from [Step 1](#step-1-e
 - [Query hint: OPTION (USE PLAN N'\<XML_Plan\>')](/sql/t-sql/queries/hints-transact-sql-query#use-plan)
 - [Plan guides](/sql/relational-databases/performance/plan-guides)
 
-### Step 4: Reduce plans choices
+### Step 4: Limit execution plan choices with query hints
 
 To reduce the chance of an Optimizer Timeout, try to reduce the possibilities that QO needs to consider in choosing a plan. This process involves testing the query with different [hint options](/sql/t-sql/queries/hints-transact-sql). As is with most decisions with QO, the choices aren't always deterministic on the surface because there's a large variety of factors to be considered. Therefore, there isn't a single guaranteed successful strategy, and the selected plan may improve or decrease the performance of the selected query.
 
@@ -327,7 +331,8 @@ OPTION (FORCE ORDER)
 
 If other alternatives haven't helped, try to reduce the query plan combinations by limiting the choices of physical joins operators with [join hints](/sql/t-sql/queries/hints-transact-sql-query#-loop--merge--hash--join). For example: `OPTION (HASH JOIN, MERGE JOIN)`, `OPTION (HASH JOIN, LOOP JOIN)` or `OPTION (MERGE JOIN)`.
 
-**Note:** You should be careful when using these hints.
+> [!NOTE]
+> You should be careful when using these hints.
 
 In some cases, limiting the optimizer with fewer join choices may cause the best join option not to be available and may actually slow down the query. Also, in some cases, a specific join is required by an optimizer (for example, [row goal](https://support.microsoft.com/topic/kb4051361-optimizer-row-goal-information-in-query-execution-plan-added-in-sql-server-2014-2016-and-2017-ec130d21-1adc-3d3d-95a5-cdb075722269)), and the query may fail to generate a plan if that join isn't an option. Therefore, after you target the join hints for a specific query, check if you find a combination that offers better performance and eliminates the Optimizer Timeout.
 
@@ -356,11 +361,11 @@ Here are two examples of how to use such hints:
       JOIN t5 ON ...
     ```
 
-### Step 5: Change CE configuration
+### Step 5: Change the cardinality estimation configuration
 
 Try to change the CE configuration by switching between Legacy CE and New CE. Changing the CE configuration can result in the QO picking a different path when SQL Server evaluates and creates query plans. So, even if an Optimizer Timeout issue occurs, it's possible that you end up with a plan that performs more optimally than the one selected using the alternate CE configuration. For more information, see [How to activate the best query plan (Cardinality Estimation)](/sql/relational-databases/performance/cardinality-estimation-sql-server#how-to-activate-the-best-query-plan).
 
-### Step 6: Enable Optimizer fixes
+### Step 6: Enable query optimizer fixes
 
 If you haven't enabled Query Optimizer fixes, consider enabling them by using one of the following two methods:
 
