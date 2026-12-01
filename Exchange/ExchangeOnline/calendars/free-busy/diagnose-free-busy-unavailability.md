@@ -48,7 +48,7 @@ For availability between organizations, identify which direction fails. Test the
 | --- | --- |
 | Both mailboxes are in the same Exchange Online tenant | Check the target calendar's permissions by using [Manage calendar permissions in Exchange Online](/exchange/collaboration-exo/shared-calendars/manage-calendar-permissions), and then use the error table in this article. |
 | Both mailboxes are in Exchange Online, but in different tenants | See [Microsoft 365 Cross-Tenant Access Policy migration guidance](/exchange/sharing/migrate-to-m365-xtap). For an existing organization relationship, see [Organization relationships in Exchange Online](/exchange/sharing/organization-relationships/organization-relationships). |
-| One mailbox is in Exchange Online and the other is in on-premises Exchange | See [Troubleshoot free/busy issues in Exchange hybrid](../../ExchangeHybrid/calendars/troubleshoot-freebusy-issues-in-exchange-hybrid.md). |
+| One mailbox is in Exchange Online and the other is in on-premises Exchange | See [Troubleshoot free/busy issues in Exchange hybrid](../../../ExchangeHybrid/calendars/troubleshoot-freebusy-issues-in-exchange-hybrid.md). |
 | One mailbox is in Exchange Online and the other uses a different calendar service, such as Google Workspace | Identify the failing direction and validate the deployed availability-sharing configuration with your interoperability provider. Don't apply the Microsoft 365-to-Microsoft 365 migration procedure to this scenario. |
 
 For cross-tenant Exchange Online scenarios, check the current [migration guidance](/exchange/sharing/migrate-to-m365-xtap) and your tenant's Microsoft 365 Message center before changing configuration. Microsoft 365 Cross-Tenant Access Policy doesn't replace sharing configurations for on-premises Exchange organizations.
@@ -71,7 +71,7 @@ Reproduce the issue in Outlook on the web with only the affected target as an at
 
 [Contact Microsoft Support](/microsoft-365/admin/get-help-support), and provide the requester and target, their mailbox locations, the failing direction, the affected date range, the reproduction time with its time zone, and the exact error.
 
-If Microsoft Support requests a browser trace, follow [Collect a browser trace for free/busy lookups in Outlook on the web](/troubleshoot/exchange/calendars/collect-free-busy-browser-trace) to capture, inspect, and safely share a sanitized HAR file for the lookup.
+If Microsoft Support requests a browser trace, follow [Collect a browser trace for free/busy lookups in Outlook on the web](collect-free-busy-browser-trace.md) to capture, inspect, and safely share a sanitized HAR file for the lookup.
 
 > [!CAUTION]
 > A HAR file can contain personal information in request and response data. Sanitized export excludes sensitive headers but doesn't replace a review of the file's contents. Don't post the trace publicly. Share only the information that is required for your support request.
