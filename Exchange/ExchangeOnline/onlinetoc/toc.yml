@@ -150,24 +150,6 @@ items:
           href: ../antispam-and-protection/smtpsend-barelinefeedsareillegal-when-tracing-messages.md
     - name: Calendars
       items:
-        - name: Free/busy
-          items:
-            - name: Cross-tenant free/busy Autodiscover call fails
-              href: ../calendars/cross-tenant-free-busy-discovery-call-failed.md      
-            - name: Cross-tenant free/busy caller access denied
-              href: ../calendars/cross-tenant-free-busy-access-denied.md
-            - name: Cross-tenant free/busy federated proxy address error
-              href: ../calendars/cross-tenant-free-busy-federated-proxy-mismatch.md
-            - name: Free/busy information is unavailable
-              href: ../calendars/diagnose-free-busy-unavailability.md
-            - name: Free/busy lookup fails with invalid room work hours
-              href: ../calendars/free-busy-room-invalid-work-hours.md
-            - name: Same-tenant free/busy access denied
-              href: ../calendars/free-busy-caller-no-access.md  
-        - name: Google attendee availability and address space endpoint
-          href: ../calendars/google-attendee-free-busy-address-space-endpoint.md      
-        - name: Google attendee availability and missing mail contact
-          href: ../calendars/google-attendee-free-busy-mail-contact-not-found.md
         - name: Calendar diagnostic logs (CDL)
           items:
             - name: Use Calendar diagnostic logs
@@ -177,7 +159,61 @@ items:
             - name: Analyze Calendar diagnostic logs
               href: ../calendars/cdl/analyze-calendar-diagnostic-logs.md
             - name: Get the ID of a meeting
-              href: ../calendars/cdl/get-meeting-id.md
+              href: ../calendars/cdl/get-meeting-id.md      
+        - name: Free/busy
+          items:
+            - name: Can't view other user's free/busy information
+              href: ../calendars/free-busy/cannot-view-another-user-calendar-free-busy-information.md
+            - name: Can't view user's free/busy information in Scheduling Assistant
+              href: ../calendars/free-busy/no-free-busy-information-retrieved.md
+            - name: Collect a browser trace for free/busy lookups
+              href: ../calendars/free-busy/collect-free-busy-browser-trace.md        
+            - name: Cross-tenant free/busy Autodiscover call fails
+              href: ../calendars/free-busy/cross-tenant-free-busy-discovery-call-failed.md      
+            - name: Cross-tenant free/busy caller access denied
+              href: ../calendars/free-busy/cross-tenant-free-busy-access-denied.md
+            - name: Cross-tenant free/busy federated proxy address error
+              href: ../calendars/free-busy/cross-tenant-free-busy-federated-proxy-mismatch.md
+            - name: Delegate only sees free/busy if manager in another forest
+              href: ../calendars/free-busy/delegate-only-sees-freebusy-info-if-manager-is-in-another-forest.md        
+            - name: Free/busy information is unavailable
+              href: ../calendars/free-busy/diagnose-free-busy-unavailability.md
+            - name: Free/busy is unavailable within the same tenant
+              href: ../calendars/troubleshoot-same-tenant-free-busy.md          
+            - name: Free/busy lookup fails with invalid room work hours
+              href: ../calendars/free-busy/free-busy-room-invalid-work-hours.md
+            - name: Google attendee availability and address space endpoint
+              href: ../calendars/free-busy/google-attendee-free-busy-address-space-endpoint.md      
+            - name: Google attendee availability and missing mail contact
+              href: ../calendars/free-busy/google-attendee-free-busy-mail-contact-not-found.md
+            - name: Only see basic free/busy mailbox information
+              href: ../calendars/free-busy/users-can-see-only-basic-freebusy-mailbox-information.md                    
+            - name: Same-tenant free/busy access denied
+              href: ../calendars/free-busy/free-busy-caller-no-access.md
+        - name: Permissions
+          items:
+            - name: Fix corrupt calendar permission entries
+              href: ../calendars/permissions/fix-corrupt-calendar-permissions.md              
+            - name: Outlook says that delegate settings weren't saved correctly
+              href: ../calendars/permissions/fix-delegate-settings-save-error.md           
+            - name: Remove stale calendar permissions
+              href: ../calendars/permissions/delete-stale-calendar-permission.md
+            - name: Replace security groups used as calendar delegates
+              href: ../calendars/permissions/replace-security-group-delegates.md
+            - name: Reset corrupt Outlook delegate permissions
+              href: ../calendars/permissions/fix-corrupt-delegate-permissions.md
+            - name: Resolve calendar and delegate permissions issues
+              href: ../calendars/permissions/troubleshoot-calendar-delegate-permissions.md
+            - name: Resolve Full Access and delegate conflicts on legacy calendars
+              href: ../calendars/permissions/fix-full-access-delegate-conflicts.md           
+            - name: Resolve the "Item Has Changed" error for delegate meetings
+              href: ../calendars/permissions/fix-delegate-draft-save-error.md                                         
+            - name: Restore delegate access to private calendar items
+              href: ../calendars/permissions/fix-private-calendar-access.md
+            - name: Restore missing delegate meeting invitations in Outlook
+              href: ../calendars/permissions/fix-delegate-invites.md            
+            - name: Set Editor rights for calendar delegates
+              href: ../calendars/permissions/assign-editor-delegate-rights.md                
         - name: Sharing
           items:
             - name: Calendar ICS imports fail because of size or destination
@@ -226,32 +262,6 @@ items:
               href: ../calendars/sharing/internet-calendar-updates-delayed.md
             - name: Troubleshoot shared calendar issues
               href: ../calendars/sharing/resolve-calendar-share.md
-        - name: Permissions
-          items:
-            - name: Fix corrupt calendar permission entries
-              href: ../calendars/permissions/fix-corrupt-calendar-permissions.md              
-            - name: Outlook says that delegate settings weren't saved correctly
-              href: ../calendars/permissions/fix-delegate-settings-save-error.md           
-            - name: Remove stale calendar permissions
-              href: ../calendars/permissions/delete-stale-calendar-permission.md
-            - name: Replace security groups used as calendar delegates
-              href: ../calendars/permissions/replace-security-group-delegates.md
-            - name: Reset corrupt Outlook delegate permissions
-              href: ../calendars/permissions/fix-corrupt-delegate-permissions.md
-            - name: Resolve calendar and delegate permissions issues
-              href: ../calendars/permissions/troubleshoot-calendar-delegate-permissions.md
-            - name: Resolve Full Access and delegate conflicts on legacy calendars
-              href: ../calendars/permissions/fix-full-access-delegate-conflicts.md
-            - name: Resolve Outlook delegate failures in Exchange hybrid
-              href: ../calendars/permissions/fix-hybrid-delegate-failures.md             
-            - name: Resolve the "Item Has Changed" error for delegate meetings
-              href: ../calendars/permissions/fix-delegate-draft-save-error.md                                         
-            - name: Restore delegate access to private calendar items
-              href: ../calendars/permissions/fix-private-calendar-access.md
-            - name: Restore missing delegate meeting invitations in Outlook
-              href: ../calendars/permissions/fix-delegate-invites.md            
-            - name: Set Editor rights for calendar delegates
-              href: ../calendars/permissions/assign-editor-delegate-rights.md
         - name: ActiveSync can't download attachments to Calendar items
           href: ../calendars/activesync-not-downloading-attachments-to-calendar-items.md
         - name: Attendees receive multiple meeting invitations
@@ -266,22 +276,12 @@ items:
           href: ../calendars/cannot-remove-items.md
         - name: Can't view a room list in Outlook or OWA
           href: ../calendars/room-list-not-viewable-in-outlook.md
-        - name: Can't view other user's free/busy information
-          href: ../calendars/cannot-view-another-user-calendar-free-busy-information.md
-        - name: Free/busy is unavailable within the same tenant
-          href: ../calendars/troubleshoot-same-tenant-free-busy.md
-        - name: Can't view user's free/busy information in Scheduling Assistant
-          href: ../calendars/no-free-busy-information-retrieved.md
-        - name: Collect a browser trace for free/busy lookups
-          href: ../calendars/collect-free-busy-browser-trace.md
         - name: Default calendar isn't returned by Graph REST API
           href: ../calendars/default-calendar-not-returned-by-graph-rest-api.md
         - name: Delegate can't accept meeting request in OWA
           href: ../calendars/delegate-cannot-accept-meeting-request-using-owa.md
-        - name: Delegate only sees free/busy if manager in another forest
-          href: ../calendars/delegate-only-sees-freebusy-info-if-manager-is-in-another-forest.md
         - name: Delegates accept meetings automatically
-          href: ../calendars/delegates-accept-meetings-automatically.md
+          href: ../calendars/delegates-accept-meetings-automatically.md      
         - name: Meeting requests added to resource delegate's calendar
           href: ../calendars/meeting-requests-sent-to-resource-mailbox-added-to-resource-delegate-calendar.md
         - name: Message store has reached its maximum size
@@ -290,14 +290,8 @@ items:
           href: ../calendars/conference-rooms-not-displayed.md
         - name: No confirmation after successfully booking a meeting
           href: ../calendars/not-receive-confirmation-after-booking-meeting.md
-        - name: Only see basic free/busy mailbox information
-          href: ../calendars/users-can-see-only-basic-freebusy-mailbox-information.md
         - name: Public folder meetings cannot be modified in OWA
           href: ../calendars/public-folder-meetings-not-modified-in-owa.md
-        - name: Resolve issues with calendar sharing in classic Outlook for Windows
-          href: ../calendars/sharing/resolve-legacy-calendar-share-issues.md
-        - name: Resolve issues with modern calendar sharing
-          href: ../calendars/sharing/resolve-modern-calendar-share-issues.md
         - name: Resource doesn't respond to meeting requests
           href: ../calendars/resource-doesnt-respond-to-meeting-requests-when-using-booking.md
         - name: Room mailbox can't auto accept/decline meetings

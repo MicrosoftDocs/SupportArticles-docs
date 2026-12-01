@@ -458,6 +458,66 @@
       "source_path": "Exchange/ExchangeOnline/email-delivery/ndr/unable-to-relay-blocked-by-allow-list.md",
       "redirect_url": "/previous-versions/troubleshoot/content-retirement",
       "redirect_document_id": false
-    }
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/cannot-view-another-user-calendar-free-busy-information.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/cannot-view-another-user-calendar-free-busy-information.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/collect-free-busy-browser-trace.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/collect-free-busy-browser-trace.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/cross-tenant-free-busy-access-denied.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/cross-tenant-free-busy-access-denied.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/cross-tenant-free-busy-discovery-call-failed.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/cross-tenant-free-busy-discovery-call-failed.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/cross-tenant-free-busy-federated-proxy-mismatch.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/cross-tenant-free-busy-federated-proxy-mismatch.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/delegate-only-sees-freebusy-info-if-manager-is-in-another-forest.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/delegate-only-sees-freebusy-info-if-manager-is-in-another-forest.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/diagnose-free-busy-unavailability.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/diagnose-free-busy-unavailability.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/free-busy-caller-no-access.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/free-busy-caller-no-access.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/free-busy-room-invalid-work-hours.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/free-busy-room-invalid-work-hours.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/google-attendee-free-busy-address-space-endpoint.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/google-attendee-free-busy-address-space-endpoint.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/google-attendee-free-busy-mail-contact-not-found.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/google-attendee-free-busy-mail-contact-not-found.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/no-free-busy-information-retrieved.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/no-free-busy-information-retrieved.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/troubleshoot-same-tenant-free-busy.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/troubleshoot-same-tenant-free-busy.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/users-can-see-only-basic-freebusy-mailbox-information.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/free-busy/users-can-see-only-basic-freebusy-mailbox-information.md"
+    },
+    {
+      "source_path": "Exchange/ExchangeOnline/calendars/permissions/fix-hybrid-delegate-failures.md",
+      "redirect_url": "/troubleshoot/exchange/calendars/fix-hybrid-delegate-failures.md"
+    }                                                        
   ]
 }
