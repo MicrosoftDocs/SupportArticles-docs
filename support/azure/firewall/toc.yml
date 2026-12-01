@@ -3,4 +3,6 @@ items:
   href: welcome-azure-firewall.yml
   items:
   - name: Azure Firewall known issues and limitations
-    href: firewall-known-issues.md   
+    href: firewall-known-issues.md
+  - name: Troubleshoot common Azure Firewall issues
+    href: troubleshoot-common-issues.md
