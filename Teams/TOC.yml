@@ -324,6 +324,8 @@ items:
       href: ./teams-rooms-and-devices/sign-in-failures-interactive-authentication.md
     - name: Teams Rooms or laptop video feed disappears in the same meeting
       href: ./teams-rooms-and-devices/teams-rooms-laptop-video-feed-disappears-same-meeting.md      
+    - name: Teams Rooms sign-in fails or meetings don't appear
+      href: ./teams-rooms-and-devices/teams-rooms-sign-in-fails-meetings-do-not-appear.md
     - name: Unable to reserve a room from Teams panel
       href: ./teams-rooms-and-devices/unable-reserve-room-from-teams-panel.md
     - name: Update a device manually
