@@ -8,7 +8,7 @@ tags: azure-resource-manager
 ms.service: azure-virtual-machines
 ms.tgt_pltfrm: vm
 ms.workload: infrastructure-services
-ms.date: 09/10/2026
+ms.date: 12/2/2026
 ms.author: kaushika
 ms.reviewer: mbifeld
 ms.custom: sap:Cannot connect to my VM
@@ -55,6 +55,7 @@ Serial Console is available for virtual machines and virtual machine scale sets 
 - East US
 - East US 2 EUAP
 - East US 2
+- East US 3
 - France Central
 - France South
 - Germany North
@@ -77,10 +78,12 @@ Serial Console is available for virtual machines and virtual machine scale sets 
 - Norway West
 - Poland Central
 - Qatar Central
+- Saudi Arabia East
 - South Africa North
 - South Africa West
 - South Central US
 - Southeast Asia
+- Southeast Asia 3
 - South India
 - Spain Central
 - Sweden Central
