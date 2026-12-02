@@ -23,11 +23,11 @@ ai-usage: ai-assisted
 
 ## Summary
 
-If your Windows VM shows fewer CPU cores or logical processors than the VM size's documented vCPU count, use this article to identify the cause and restore the expected count. The most common cause is an unintentional guest-OS configuration — an `msconfig` processor cap, or a registry value changed by a Group Policy Object (GPO) while applying a security mitigation — rather than a platform or hardware issue. This article walks through confirming the symptom and fixing both causes.
+If your Windows VM shows fewer CPU cores or logical processors than the VM size's documented vCPU count, use this article to identify the cause and restore the expected count. The most common cause is an unintentional guest-OS configuration — an `msconfig` processor cap, or a registry value changed by a Group Policy Object (GPO) while applying a security mitigation — rather than a platform or hardware issue. This article covers only that *unintentional* scenario; if you want to deliberately disable hyperthreading or constrain the vCPU count (for example, for per-core software licensing), see [Disable Simultaneous Multi-Threading/Hyper-Threading and Configurable Constrained Cores](https://techcommunity.microsoft.com/blog/azurecompute/announcing-general-availability-of-disable-multithreading-and-configurable-const/4547908) instead. This article walks through confirming the symptom and fixing both unintentional causes.
 
 ## Prerequisites
 
-- Administrator access inside the Windows guest OS (RDP, Azure Bastion, serial console, or Run Command).
+- Administrator access inside the Windows guest OS (Remote Desktop Protocol, Azure Bastion, serial console, or Run Command).
 - The VM's documented vCPU count for its size, from the Azure portal (**Virtual machine > Size**) or the [VM sizes documentation](/azure/virtual-machines/sizes/overview).
 - The VM must be able to restart — plan for a reboot as part of the fix. A guest-OS-only restart isn't enough; you restart from the Azure portal or Azure CLI/PowerShell.
 
@@ -36,9 +36,9 @@ If your Windows VM shows fewer CPU cores or logical processors than the VM size'
 The Azure portal shows the VM size has a certain number of vCPUs (for example, 8), but inside the guest OS, Task Manager, Device Manager, or a command-line query shows fewer logical processors (for example, 4).
 
 > [!NOTE]
-> There's no fixed one-to-one relationship between a vCPU and a physical core in any virtualization platform. Before troubleshooting further, confirm the VM size's documented vCPU count (which already reflects whichever CPU topology that size uses) rather than assuming 1 vCPU always equals 1 physical core.
+> A vCPU doesn't map one-to-one to a physical core on any virtualization platform. Verify the VM size's documented vCPU count (which already reflects whichever CPU topology that size uses) before troubleshooting further, rather than assuming 1 vCPU always equals 1 physical core.
 
-To confirm whether hyperthreading (SMT) is disabled in the guest OS:
+To verify whether hyperthreading (SMT) is disabled in the guest OS:
 
 **Windows** — open a command prompt in the guest OS and run:
 
@@ -70,16 +70,20 @@ This behavior is most commonly caused by one of two **unintentional** guest-OS-l
 
 ### Option 1: Check the msconfig processor cap (Windows)
 
+To check whether a System Configuration (`msconfig`) setting is capping the processor count, follow these steps:
+
 1. From the command line, run `msconfig`.
-1. Select the **Boot** tab, and then select **Advanced options**.
+1. To find the processor setting, select the **Boot** tab, and then select **Advanced options**.
 1. Clear the **Make all boot settings permanent** checkbox, if it's selected.
 1. If **Number of processors** is checked and set to a number lower than the VM size's vCPU count, clear the checkbox or set it to the maximum.
-1. Select **OK**, select **Apply**, and then restart the VM from the Azure portal or Azure CLI/PowerShell.
-1. **Success criterion:** After restart, rerun the `wmic` or `lscpu` check from [Symptoms](#symptoms) and confirm the logical processor count now matches the VM size's vCPU count.
+1. To apply the change, select **OK**, select **Apply**, and then restart the VM from the Azure portal or Azure CLI/PowerShell.
+1. **Success criterion:** After restart, rerun the `wmic` or `lscpu` check from [Symptoms](#symptoms) and verify the logical processor count now matches the VM size's vCPU count.
 
 ### Option 2: Check and correct the FeatureSettingsOverride registry value (Windows)
 
-1. Check the current values:
+To check whether a GPO or local policy changed the hyperthreading-related registry values, follow these steps:
+
+1. To see the current values, run:
 
    ```cmd
    reg query "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management"
@@ -115,7 +119,7 @@ This behavior is most commonly caused by one of two **unintentional** guest-OS-l
 
 1. **Restart the VM from the Azure portal or Azure CLI/PowerShell.** A restart from inside the guest OS isn't sufficient to reset the virtual CPU topology.
 
-1. **Success criterion:** after restart, confirm `FeatureSettingsOverride` still shows `72` (`0x48`) by rerunning the `reg query` command from step 1, and confirm the logical processor count now matches the VM size's vCPU count using the check from [Symptoms](#symptoms). If a GPO is still overwriting the value after each restart, find and remove (or scope this VM out of) the GPO identified in step 3 before the fix will persist.
+1. **Success criterion:** after restart, verify `FeatureSettingsOverride` still shows `72` (`0x48`) by rerunning the `reg query` command from step 1, and verify the logical processor count now matches the VM size's vCPU count using the check from [Symptoms](#symptoms). If a GPO is still overwriting the value after each restart, find and remove (or scope this VM out of) the GPO identified in step 3 before the fix will persist.
 
 1. If cores are still reported incorrectly after confirming the registry values are correct and persistent, also check the `FeatureSettings` registry value under the same key. If it isn't `0`, set it to `0` and restart the VM again from the portal.
 
@@ -123,12 +127,12 @@ This behavior is most commonly caused by one of two **unintentional** guest-OS-l
 
 **Healthy state** — hyperthreading enabled, matching the VM size's vCPU count (example: an 8-vCPU size, HT enabled, 4 physical cores):
 
-```text
+```output
 NumberOfCores=4
 NumberOfLogicalProcessors=8
 ```
 
-```text
+```output
 CPU(s):                8
 Thread(s) per core:    2
 Core(s) per socket:    4
@@ -138,12 +142,12 @@ NUMA node(s):          1
 
 **Failure state** — hyperthreading unintentionally disabled (same 8-vCPU size, only 4 logical processors visible):
 
-```text
+```output
 NumberOfCores=4
 NumberOfLogicalProcessors=4
 ```
 
-```text
+```output
 CPU(s):                8
 On-line CPU(s) list:   0,2,4,6
 Off-line CPU(s) list:  1,3,5,7
@@ -153,7 +157,7 @@ Socket(s):             1
 NUMA node(s):          1
 ```
 
-If you still see the failure-state output after completing both resolution options and confirming the fix persists across a restart, escalate with the output of the `reg query` and `wmic`/`lscpu` commands from this article attached.
+If you still see the failure-state output after completing both resolution options and verifying the fix persists across a restart, escalate with the output of the `reg query` and `wmic`/`lscpu` commands from this article attached.
 
 ## References
 
