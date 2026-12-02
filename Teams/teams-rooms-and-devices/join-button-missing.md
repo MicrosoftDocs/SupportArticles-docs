@@ -1,36 +1,61 @@
 ---
 title: Join button missing in Teams Rooms
-description: Describes why the Join button is missing in Teams Rooms, and how to fix it.
+description: Describes why the Join button is missing in Teams Rooms and other room systems, and how to fix it.
 ms.topic: troubleshooting
 audience: Admin
 ai-usage: ai-assisted
-applies to: Microsoft Teams Rooms for Windows, Microsoft Teams Rooms for Android
+applies to: Microsoft Teams, Microsoft Teams Rooms for Windows, Microsoft Teams Rooms for Android
 author: Cloud-Writer
 ms.author: meerak
-ms.reviewer: shupadh, joshj, iztoth, taherr, gurug
-ms.date: 10/28/2026
+ms.reviewer: shupadh, joshj, iztoth, taherr, gurug, migferreira
+ms.date: 12/01/2026
 ---
 
 # Join button missing in Teams Rooms
 
 ## Summary
 
-This article explains why the **Join** button might be missing in a Microsoft Teams Rooms device and how to restore it.
+This article explains why the **Join** button might be missing for a meeting on a Teams Rooms device or another room system and how to restore it.
 
 ## Symptoms
 
-You don't see the **Join** button in the Teams Rooms interface for a meeting when the meeting link is copied and pasted into the room's calendar invite manually.
+The **Join** button is missing in either of the following scenarios:
+
+- A meeting link is copied and pasted manually into the room's calendar invite.
+- A meeting is forwarded to the room resource mailbox. The meeting appears on the room system's calendar, but the **Join** button doesn't appear.
 
 ## Cause
 
-Copying and pasting a meeting link into a calendar invite manually isn't a supported way to schedule meetings for Teams Rooms devices. This method can add formatting errors such as hidden characters or line breaks. These issues can prevent the Teams Rooms device from recognizing the meeting correctly.
+The **Join** button can be missing for the following reasons:
+
+- Copying and pasting a meeting link into a calendar invite manually isn't a supported way to schedule meetings for room systems. This method can add formatting errors, such as hidden characters or line breaks, that prevent the device from recognizing the meeting.
+- The room resource mailbox calendar-processing settings don't preserve or process the meeting details required to recognize a forwarded meeting.
 
 ## Resolution
 
-The supported method to invite a Teams Rooms device to a meeting is to forward the original invite directly to the room mailbox. Forwarding the original meeting invite preserves the meeting data that Teams Rooms needs to recognize the meeting correctly. Make sure that the resource mailbox has the recommended Calendar processing rule in place.
+Use the resolution that matches the affected scenario.
+
+### The meeting link was copied into a calendar invite
 
 1. Open the original Teams meeting invite.
-1. Forward the meeting invite directly to the Teams Rooms resource mailbox.
+1. Forward the meeting invite directly to the room resource mailbox.
 1. Don't copy and paste the meeting link into a new or existing calendar item.
-1. Confirm that the meeting appears on the Teams Rooms device calendar.
+1. Confirm that the meeting appears on the room system's calendar.
 1. Verify that the **Join** button appears for the meeting.
+
+### The meeting was forwarded to the room resource mailbox
+
+Verify that the resource mailbox is configured to automatically accept meeting requests.
+
+1. Connect to Exchange Online PowerShell.
+1. Run the [Set-CalendarProcessing](/powershell/module/exchangepowershell/set-calendarprocessing) command:
+
+   ```powershell
+   Set-CalendarProcessing -Identity <resource account> -ProcessExternalMeetingMessages $true -DeleteComments $false
+   ```
+
+1. Replace `<resource account>` with the room resource mailbox.
+1. Forward the original Teams meeting invite to the room resource mailbox again.
+1. Confirm that the meeting appears on the room system's calendar and that the **Join** button is available.
+
+The calendar-processing settings for forwarded meetings apply to room resource mailboxes and aren't specific to Surface Hub.

@@ -16,7 +16,7 @@ ms.reviewer: richardstowe, v-gsitser
 appliesto: 
   - Microsoft Purview
 search.appverid: MET150
-ms.date: 11/24/2026
+ms.date: 12/01/2026
 ai-usage: ai-assisted
 
 #customer intent: As an administrator, I want to identify auto-labeling failure reasons so that I can follow the recommended action for an affected file.
@@ -46,6 +46,10 @@ The failures that occur due to infrastructure conditions that affect the SharePo
 
 > [!NOTE]
 > When a labeling operation fails, the affected file retains the same label from before the labeling or has no label if a label wasn’t assigned already.
+
+### Label removal and encrypted files
+
+For a policy configured to remove a sensitivity label, review the [auto-labeling removal and encryption guidance](/purview/apply-sensitivity-label-automatically#removing-or-downgrading-sensitivity-labels-with-an-auto-labeling-policy) before changing protection. If a label remains after you turn on the policy, follow the [existing label and protection checks](troubleshoot-auto-labeling-policies.md#existing-label-or-protection-isnt-what-you-expect).
 
 ## Details of auto-labeling failures
 
