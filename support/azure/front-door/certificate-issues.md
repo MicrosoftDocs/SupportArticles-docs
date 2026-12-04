@@ -1,8 +1,8 @@
 ---
 title: Troubleshoot Azure Front Door certificate problems
 description: Troubleshoot Azure Front Door certificate problems, including intermittent *.azureedge.net certificates and expired custom domain certificates.
-author: halkazwini
-ms.author: halkazwini
+author: dburkhardtmsft
+ms.author: dburkhardt
 ms.service: azure-frontdoor
 ms.topic: troubleshooting
 ms.date: 04/30/2026
