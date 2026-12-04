@@ -1,7 +1,7 @@
 ---
 title: Troubleshoot API server and etcd problems in AKS
-description: Troubleshoot AKS API server and etcd problems such as latency, timeouts, and throttling. Follow practical diagnostic steps to fix them now.
-ms.date: 11/19/2026
+description: Troubleshoot AKS API server and etcd latency, timeouts, and throttling using control plane metrics, diagnostics, and audit logs.
+ms.date: 12/03/2026
 ms.topic: troubleshooting
 manager: dcscontentpm
 author: kaushika-msft
@@ -17,17 +17,23 @@ ai-usage: ai-assisted
 
 This article helps you troubleshoot API server and etcd problems in large Azure Kubernetes Service (AKS) deployments. Use it to diagnose high latency, timeouts, and throttling (HTTP 429) errors, and to apply the matching resolution.
 
-Microsoft tests the reliability and performance of the API server at a scale of 5,000 nodes and 200,000 pods. The cluster that contains the API server can automatically scale out and deliver [Kubernetes Service Level Objectives (SLOs)](https://github.com/kubernetes/community/blob/main/sig-scalability/slos/slos.md). If you experience high latencies or timeouts, the cause is likely a resource leak in etcd (the distributed key-value store that backs the API server), or an offending client that makes excessive API calls.
+Microsoft tests the reliability and performance of the API server at a scale of 5,000 nodes and 200,000 pods. The cluster that contains the API server can automatically scale out and deliver [Kubernetes Service Level Objectives (SLOs)](https://github.com/kubernetes/community/blob/main/sig-scalability/slos/slos.md).
+
+High latency, timeouts, and throttling can result from network connectivity problems, admission webhook failures, etcd capacity pressure, or resource-intensive client requests. Start with resource health and control plane metrics, when available, then follow the matching investigation in this article.
 
 ## Prerequisites
 
-Ensure you have the following prerequisites installed and configured:
+Ensure you have the following tools and access for the investigation you plan to perform:
 
 - The [Azure CLI](/cli/azure/install-azure-cli).
 - The Kubernetes [kubectl](https://kubernetes.io/docs/reference/kubectl/) tool. To install kubectl by using Azure CLI, run the [az aks install-cli](/cli/azure/aks#az-aks-install-cli) command.
-- AKS diagnostics logs (specifically, kube-audit events) that are enabled and sent to a [Log Analytics workspace](/azure/aks/monitor-aks#aks-control-plane-resource-logs). To determine whether logs are collected by using [resource-specific](/azure/azure-monitor/platform/resource-logs#resource-specific) or [Azure diagnostics](/azure/azure-monitor/platform/resource-logs#azure-diagnostics-mode) mode, check the **Diagnostic Settings** blade in the Azure portal.
-- The Standard tier for AKS clusters. If you're using the Free tier, the API server and etcd contain limited resources. AKS clusters in the Free tier don't provide high availability. This condition is often the root cause of API server and etcd problems.
+- For detailed metrics-based investigation, [AKS control plane metrics](/azure/aks/control-plane-metrics-monitor) enabled through Azure Monitor managed service for Prometheus. A subset of control plane platform metrics is collected automatically. Managed Prometheus metrics aren't required to use the portal diagnostics described in this article.
+- For audit-log queries, the `kube-audit` diagnostic log category enabled and sent to a [Log Analytics workspace](/azure/aks/monitor-aks#aks-control-plane-resource-logs). Check **Diagnostic settings** in the Azure portal to determine whether logs use [resource-specific](/azure/azure-monitor/platform/resource-logs#resource-specific) or [Azure diagnostics](/azure/azure-monitor/platform/resource-logs#azure-diagnostics-mode) mode.
+- The Standard tier for production-scale investigations. If you're using the Free tier, the API server and etcd contain limited resources, and clusters don't provide high availability. Consider the [AKS pricing tier guidance](/azure/aks/free-standard-pricing-tiers) when evaluating capacity.
 - The [kubectl-aks](https://go.microsoft.com/fwlink/p/?linkid=2259767#install) plugin for running commands directly on AKS nodes without using the Kubernetes control plane.
+
+> [!NOTE]
+> The `kube-audit-admin` category excludes `get` and `list` requests and isn't sufficient for investigating LIST traffic. Enable `kube-audit` when you need that coverage. Audit logs can generate substantial ingestion volume and cost. Review collection and retention settings after the investigation.
 
 ## Basic health checks
 
@@ -52,10 +58,30 @@ The following table outlines the common symptoms of API server failures.
 | Symptom | Description |
 |---|---|
 | API server pod in `CrashLoopBackOff` status or facing webhook call failures | Verify that you don't have any custom admission webhook (such as the [Kyverno](https://kyverno.io/docs/introduction/) policy engine) that's blocking the calls to the API server. |
-| Timeouts from the API server | Frequent timeouts that are beyond the guarantees in [the AKS API server SLA](/azure/aks/free-standard-pricing-tiers#uptime-sla-terms-and-conditions). For example, `kubectl` commands timeout. |
+| Timeouts from the API server | Requests time out. For example, `kubectl` commands don't complete within their configured timeout. |
 | High latencies | High latencies that make the Kubernetes SLOs fail. For example, the `kubectl` command takes more than 30 seconds to list pods. |
-| * Elevated HTTP 429 responses from the API server <br> <br> * Following message for **kubectl get** commands: <br> "The server is currently unable to handle the request" | API server is overloaded and is throttling calls. Refer to [Cause 4](#cause-4-aks-managed-api-server-guard-was-applied) and [Cause 5](#cause-5-an-offending-client-makes-excessive-list-or-put-calls). |
+| * Elevated HTTP 429 responses from the API server <br> <br> * Following message for **kubectl get** commands: <br> "The server is currently unable to handle the request" | Requests might be throttled. Correlate response codes with API Priority and Fairness (APF) demand, request latency, and diagnostic evidence. See [Cause 4](#cause-4-aks-managed-api-server-guard-was-applied) and [Cause 5](#cause-5-an-offending-client-makes-excessive-list-or-put-calls). |
 
+## Identify the investigation path
+
+After completing the basic health checks, use control plane metrics to narrow the investigation. Compare the affected period with the cluster's normal behavior. When several clusters share an Azure Monitor workspace, filter metrics to the affected cluster.
+
+| What you observe | What to investigate next |
+| --- | --- |
+| Timeouts without a corresponding increase in API server latency or errors | Check node-to-API-server connectivity under [Cause 1](#cause-1-a-network-rule-blocks-the-traffic-from-agent-nodes-to-the-api-server). Confirm that metrics cover the affected period before ruling out control plane problems. |
+| HTTP 500 responses with webhook failure messages | Follow [Cause 2](#cause-2-a-custom-webhook-causes-a-deadlock-in-api-server-pods) to investigate admission webhooks. |
+| Growing etcd database size or etcd capacity diagnostics reporting pressure | Follow [Cause 3](#cause-3-an-offending-client-leaks-etcd-objects-and-causes-a-slowdown-of-etcd) to investigate object accumulation and storage usage. |
+| Sustained HTTP 429 responses | Check APF demand and concurrency limits. Under [Cause 4](#cause-4-aks-managed-api-server-guard-was-applied), determine whether the AKS managed API server guard is present. Don't assume all throttling comes from the guard. |
+| Rising latency together with elevated in-flight requests or APF demand | Investigate request mix and resource-intensive clients under [Cause 5](#cause-5-an-offending-client-makes-excessive-list-or-put-calls). |
+| Increased LIST activity or substantially more objects fetched than returned | Use the resource-intensive listing detector and audit-log workflow under [Cause 5](#cause-5-an-offending-client-makes-excessive-list-or-put-calls). |
+| An etcd memory alert or high memory usage reported by diagnostics | Follow [Cause 6](#cause-6-high-etcd-memory-usage-per-an-alert) to identify request-related and object-related contributions. |
+
+Metrics identify patterns, not the requesting client or a definitive root cause. Correlate them with diagnostics and logs. A rise in HTTP 5xx responses, for example, might result from an admission webhook failure rather than capacity exhaustion.
+
+For collection prerequisites, supported metrics references, and latency histogram configuration, see [Monitor AKS control plane metrics](/azure/aks/control-plane-metrics-monitor).
+
+> [!NOTE]
+> Missing metrics don't indicate healthy values. If collection wasn't enabled during the incident, use the available resource health information, portal diagnostics, and logs. Enabling collection later doesn't provide historical metrics for the earlier period.
 
 ## Cause and resolution
 
@@ -214,39 +240,61 @@ kubectl get prioritylevelconfigurations
 ```bash
 kubectl get events -n kube-system aks-managed-apiserver-throttling-enabled
 ```
-When you observe HTTP 429 ("Too Many Requests") errors, the API server is being throttled. This error often occurs when one or more clients generate excessive API calls.
-Use kube-audit logs in Log Analytics to identify the top contributors.
+HTTP 429 responses don't, by themselves, establish that the managed guard is active. Correlate the guard's presence and events with APF demand, concurrency limits, request latency, and throttling during the affected period.
+
+Use audit logs to identify clients receiving throttled responses. Choose the query for your destination mode and replace `<aks-resource-id>` with the full Azure resource ID of the affected cluster. Adjust the time range to the affected period.
+
+##### [**Resource-specific**](#tab/resource-specific)
+
+```kusto
+AKSAudit
+| where TimeGenerated > ago(1h)
+| where _ResourceId =~ "<aks-resource-id>"
+| where Stage == "ResponseComplete"
+| extend Code = toint(ResponseStatus.code),
+         Caller = tostring(User.username)
+| summarize
+    CompletedRequests = count(),
+    ThrottledRequests = countif(Code == 429)
+  by Caller, UserAgent, Verb
+| top 20 by ThrottledRequests desc
+```
+
+##### [**Azure diagnostics**](#tab/azure-diagnostics)
+
 ```kusto
 AzureDiagnostics
+| where TimeGenerated > ago(1h)
+| where _ResourceId =~ "<aks-resource-id>"
 | where Category == "kube-audit"
-| summarize RequestCount = count() by Caller = tostring(identity_username)
-| order by RequestCount desc
-| take 20
+| extend event = parse_json(log_s)
+| where tostring(event.stage) == "ResponseComplete"
+| extend Code = toint(event.responseStatus.code),
+         Caller = tostring(event.user.username),
+         UserAgent = tostring(event.userAgent),
+         Verb = tostring(event.verb)
+| summarize
+    CompletedRequests = count(),
+    ThrottledRequests = countif(Code == 429)
+  by Caller, UserAgent, Verb
+| top 20 by ThrottledRequests desc
 ```
-This data shows users, service accounts, and controllers sending requests to the API server, so you can quickly spot "noisy" clients.
-and helps quickly spot "noisy" clients.
 
-If you wish to know which clients are actually being throttled  and to focus directly on root cause of API server overload, you can use the query below:
+---
 
-```kusto
-Azure Diagnostics
-| where Category == "kube-audit"
-| where responseCode == 429
-| summarize ThrottledRequests = count() by Caller = tostring(identity_username)
-| order by ThrottledRequests desc
-```
+Sort by `CompletedRequests` to inspect overall completed-request volume. A client receiving many HTTP 429 responses isn't necessarily the client creating the most load. Correlate these results with request patterns and the investigation under [Cause 5](#cause-5-an-offending-client-makes-excessive-list-or-put-calls).
 
 ### Solution 4: Identify unoptimized clients and mitigate 
 
 #### Step 1: Identify unoptimized clients
 
-- To identify problematic clients and refine their LIST call patterns, see [Cause 5](#cause-5-an-offending-client-makes-excessive-list-or-put-calls). Focus on clients that generate high-frequency or high-latency requests, as they primarily contribute to API server degradation. For more guidance on client optimization, refer to the [best practices](/azure/aks/best-practices-performance-scale-large#kubernetes-client-best-practices).
+- To identify problematic clients and refine their LIST call patterns, see [Cause 5](#cause-5-an-offending-client-makes-excessive-list-or-put-calls). Investigate clients that generate high-frequency or high-latency requests, and correlate their activity with the affected period before attributing overload. For more guidance on client optimization, refer to the [best practices](/azure/aks/best-practices-performance-scale-large#kubernetes-client-best-practices).
 
 #### Step 2: Mitigation
 
 - Scale down the cluster to reduce the load on the API server. 
 - If you identify a recently added controller, CRD, or DaemonSet as the primary driver of API server overload, remove the associated object from the cluster.
-- Use [Control Plane Metrics](/azure/aks/control-plane-metrics-monitor) to monitor the load on the API server. For more information, see the [blog](https://techcommunity.microsoft.com/blog/appsonazureblog/azure-platform-metrics-for-aks-control-plane-monitoring/4385770).
+- Use [control plane metrics](/azure/aks/control-plane-metrics-monitor) to track throttling, request latency, in-flight requests, and APF demand while applying mitigations. Don't use reduced throttling alone as evidence of recovery; verify that requests complete successfully and latency improves.
 - When you complete the preceding steps, delete aks-managed-apiserver-guard.
 ```bash
 kubectl delete flowschema aks-managed-apiserver-guard
@@ -268,9 +316,13 @@ kubectl label flowschema aks-managed-apiserver-guard aks-managed-skip-update-ope
 If etcd isn't overloaded with too many objects as defined in [Cause 3](#cause-3-an-offending-client-leaks-etcd-objects-and-causes-a-slowdown-of-etcd), an offending client might be making too many `LIST` or `PUT` calls to the API server.
 If you experience high latency or frequent timeouts, follow these steps to pinpoint the offending client and the types of API calls that fail.
 
+Use request volume by verb and resource, LIST object fan-out, and request latency to narrow the affected operations. Then use the following detector and audit-log procedures to identify clients. High request volume alone doesn't prove that a client is causing overload.
+
+Control plane metrics don't include the requesting client's user agent. Use audit logs for client attribution, and use the same cluster scope and investigation time window when correlating metrics with logs. For metrics collection and configuration, see [Monitor AKS control plane metrics](/azure/aks/control-plane-metrics-monitor).
+
 #### <a id="identifytopuseragents"></a> Step 1: Identify top user agents by the number of requests
 
-To identify which clients generate the most requests (and potentially the most API server load), run a query that resembles the following code. This query lists the top 10 user agents by the number of API server requests sent.
+To identify which clients generate the most requests (and potentially the most API server load), run a query that resembles the following code. These queries list the top 10 user agents by the number of API server audit records. If your workspace contains logs from multiple clusters, filter by `_ResourceId` as shown in [Cause 4](#cause-4-aks-managed-api-server-guard-was-applied).
 
 ##### [**Resource-specific**](#tab/resource-specific)
 
@@ -289,20 +341,20 @@ AzureDiagnostics
 | where TimeGenerated between(now(-1h)..now())  // When you experienced the problem
 | where Category == "kube-audit" 
 | extend event = parse_json(log_s) 
-| extend User = tostring(event.user.username) 
-| summarize count() by User 
+| extend UserAgent = tostring(event.userAgent)
+| summarize count() by UserAgent
 | top 10 by count_ 
-| project User, count_ 
+| project UserAgent, count_
 ```
 ---
 
 > [!NOTE]
 > If your query returns no results, you might have selected the wrong table to query diagnostics logs. In resource-specific mode, data is written to individual tables, depending on the category of the resource. Diagnostics logs are written to the `AKSAudit` table. In Azure diagnostics mode, all data is written to the `AzureDiagnostics` table. For more information, see [Azure resource logs](/azure/azure-monitor/platform/resource-logs).
 
-Although it's helpful to know which clients generate the highest request volume, high request volume alone might not be a cause for concern. The response latency that clients experience is a better indicator of the actual load that each one generates on the API server.
+Although it's helpful to know which clients generate the highest request volume, high request volume alone might not be a cause for concern. The response latency that clients experience can provide more insight into the load associated with their requests.
 
 > [!NOTE]
-> Watch/informer clients are underrepresented here - a long-lived watch is one audit entry even though it streams many objects - so use the **API server resource intensive listing detector** (next section) to catch them. Top rows are often health-check agents (for example, `Envoy/HC`, `kube-probe`), which are normal.
+> Audit record counts aren't necessarily counts of distinct requests because a request can generate records at multiple audit stages. Long-running watches can stream many objects without generating a corresponding volume of audit records. The listing detector in the next section identifies resource-intensive LIST activity; it doesn't measure all WATCH traffic. Top rows might include health-check agents such as `Envoy/HC` or `kube-probe`, which can be normal.
 
 #### Step 2: Identify and analyze latency for a user agent
 **Using Diagnose and Solve on Azure portal** 
@@ -334,8 +386,8 @@ The detector analyzes recent API server activity and highlights agents or worklo
   Identify which agents, namespaces, or workloads are generating the most resource-intensive LIST calls.
 
 > [!NOTE]
-> * The API server resource intensive listing detector is available to all users who have access to the AKS resource in the Azure portal. No special permissions or prerequisites are required.
-> * Only successful LIST calls are counted. Failed or throttled calls are excluded.
+> * The API server resource intensive listing detector is available to users who have access to the AKS resource in the Azure portal. It doesn't require audit-log collection in a Log Analytics workspace.
+> * Only successful LIST calls are counted. Failed or throttled calls are excluded. Use audit logs to investigate those requests.
 > * After you identify the offending agents and apply the recommendations, you can use [the API Priority and Fairness feature](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/) to throttle or isolate problematic clients. Alternatively, refer to [Cause 3](#cause-3-an-offending-client-leaks-etcd-objects-and-causes-a-slowdown-of-etcd).
 
 **Using Logs**
@@ -361,19 +413,19 @@ AzureDiagnostics
 | where TimeGenerated between(now(-1h)..now())  // When you experienced the problem
 | where Category == "kube-audit" 
 | extend event = parse_json(log_s) 
-| extend User = tostring(event.user.username)
+| extend UserAgent = tostring(event.userAgent)
 | extend start_time = todatetime(event.requestReceivedTimestamp)
 | extend end_time = todatetime(event.stageTimestamp)
 | extend latency = datetime_diff('millisecond', end_time, start_time)
-| summarize avg(latency) by User, bin(start_time, 5m) 
+| summarize avg(latency) by UserAgent, bin(start_time, 5m)
 | render timechart 
 ```
 ---
 
-This query follows the query in the ["Identify top user agents by the number of requests"](#identifytopuseragents) section. It might give you more insights into the actual load that each user agent generates over time.
+These queries follow the queries in the ["Identify top user agents by the number of requests"](#identifytopuseragents) section. Use them to identify patterns that need further investigation.
 
-> [!TIP]
-> By analyzing this data, you can identify patterns and anomalies that indicate problems on your AKS cluster or applications. For example, you might notice that a particular user experiences high latency. This scenario can indicate the type of API calls that cause excessive load on the API server or etcd.
+> [!NOTE]
+> The latency calculated here is elapsed time to the recorded audit stage. For completed-request latency, filter to `Stage == "ResponseComplete"` in `AKSAudit`, or `tostring(event.stage) == "ResponseComplete"` after parsing `log_s` in `AzureDiagnostics`. Consider long-running WATCH requests separately.
 
 #### Step 3: Identify unoptimized API calls for a given user agent
 
@@ -404,8 +456,8 @@ AzureDiagnostics
 | extend event = parse_json(log_s) 
 | extend HttpMethod = tostring(event.verb) 
 | extend Resource = tostring(event.objectRef.resource) 
-| extend User = tostring(event.user.username) 
-| where User == "DUMMYUSERAGENT"  // Filter by name of the useragent you are interested in
+| extend UserAgent = tostring(event.userAgent)
+| where UserAgent == "DUMMYUSERAGENT"  // Filter by name of the useragent you are interested in
 | where Resource != ""
 | extend start_time = todatetime(event.requestReceivedTimestamp)
 | extend end_time = todatetime(event.stageTimestamp)
@@ -415,7 +467,9 @@ AzureDiagnostics
 ```
 ---
 
-The results from this query can help you identify the kinds of API calls that fail the upstream Kubernetes SLOs. In most cases, an offending client makes too many `LIST` calls on a large set of objects or objects that are too large. API server or etcd scalability limits are multidimensional and explained in [Kubernetes Scalability thresholds](https://github.com/kubernetes/community/blob/main/sig-scalability/configs-and-limits/thresholds.md).
+Replace `DUMMYUSERAGENT` with the user-agent string you want to investigate. The queries above rely on `ObjectRef.resource`. If that field isn't populated for the requests you're investigating, inspect `RequestUri` in `AKSAudit` or `event.requestURI` in parsed Azure diagnostics events instead of filtering out those records. The audit-stage and WATCH considerations in Step 2 also apply to these latency results.
+
+The results can help identify API calls with high latency. In some cases, a client makes too many LIST calls on a large set of objects or on objects that are too large. API server and etcd scalability limits are multidimensional. For more information, see [Kubernetes scalability thresholds](https://github.com/kubernetes/community/blob/main/sig-scalability/configs-and-limits/thresholds.md).
 
 ### Solution 5a: Tune your API call pattern
 
@@ -425,7 +479,7 @@ To reduce the pressure on the control plane, consider tuning your client's API s
 
 If you can't tune the client, use the [Priority and Fairness](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/) feature in Kubernetes to throttle the client. This feature can help preserve the health of the control plane and prevent other applications from failing.
 
-The following procedure shows you how to throttle an offending client's LIST Pods API set to five concurrent calls:
+The following procedure assigns an offending client's LIST Pods requests to a low-share priority level. Concurrency shares are relative weights, not a fixed limit of five concurrent calls.
 
 1. Create a [FlowSchema](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/#flowschema) that matches the API call pattern of the offending client:
 
@@ -507,10 +561,23 @@ The etcd memory alert can trigger due to any combination of factors. Identify wh
     ```
 
 > [!TIP]
-> The etcd memory alert often indicates a combination of factors. Start at the **API Server Resource Intensive Listing Analyzer** to identify immediate request rate issues. Then, use the **Etcd Performance Analyzer** and **Etcd Capacity Analyzer** to understand object-related contributions to memory usage.
+> The etcd memory alert often indicates a combination of factors. Start with the **API server resource intensive listing detector** to investigate expensive LIST activity. Then, use the **Etcd Performance Analyzer** and **Etcd Capacity Analyzer** to understand object-related contributions to memory usage.
 
 > [!IMPORTANT]
 > Severe etcd memory pressure can cause the API server to become unresponsive. This condition might prevent you from performing the diagnostic steps that are provided in this article. In this situation, contact Azure support immediately to request assistance to clean up problematic objects or throttle excessive requests.
+
+## Verify recovery
+
+After applying a mitigation, compare the affected cluster with its pre-incident baseline over a representative workload period.
+
+1. Verify that previously affected operations, such as listing resources or creating workloads, complete successfully.
+1. Confirm that request latency improves and HTTP 429 and 5xx responses no longer remain elevated.
+1. Check that in-flight requests and APF demand return toward baseline. Inspect individual API server series if aggregate metrics hide remaining contention.
+1. For LIST-related incidents, rerun the listing detector and audit-log investigation to confirm that the identified client's request pattern changed.
+1. For etcd-related incidents, review capacity and performance diagnostics to confirm that the object or memory pressure is improving.
+1. Configure alerts for sustained deviations and review temporary audit-log collection settings.
+
+A reduction in request volume or throttling alone doesn't prove recovery. Confirm that expected workload operations continue to succeed and that telemetry is still being collected.
 
 [!INCLUDE [Third-party contact disclaimer](../../../includes/third-party-contact-disclaimer.md)]
 
