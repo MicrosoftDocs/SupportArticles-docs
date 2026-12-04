@@ -1,21 +1,24 @@
 ---
-title: Azure Serial Console for GRUB and single-user mode
-description: This article describes how to use Serial Console for GRUB in Azure virtual machines.
+title: Use Azure Serial Console for GRUB and single-user mode
+description: Learn how to use Azure Serial Console to access GRUB and single-user mode on Linux VMs to fix boot issues and reset passwords. Read the steps now.
 services: virtual-machines
 documentationcenter: ''
 author: kaushika-msft
 manager: dcscontentpm
+ms.reviewer: mimckitt, mbifeld
+ms.topic: troubleshooting
 tags: azure-resource-manager
 ms.custom: sap:Cannot connect to my VM
 ms.service: azure-virtual-machines
 ms.collection: linux
 ms.tgt_pltfrm: vm-linux
 ms.workload: infrastructure-services
-ms.date: 10/16/2024
+ms.date: 12/03/2026
 ms.author: kaushika
+ai-usage: ai-assisted
 ---
 
-# Use Serial Console to access GRUB and single-user mode
+# Use Azure Serial Console to access GRUB and single-user mode
 
 **Applies to:** :heavy_check_mark: Linux VMs
 
@@ -23,7 +26,7 @@ ms.author: kaushika
 
 ## Summary
 
-This article describes how to use the Azure Serial Console to access GRUB and single-user mode in Linux virtual machines (VMs). GRUB operates at an early stage in the VM boot process, before the Linux kernel is loaded and before any system services (such as networking or SSH) are started. Therefore, GRUB isn't accessible via SSH, and you must use the Serial Console to access it. In GRUB, you can modify your boot configuration to boot into single-user mode, among other things.
+Use the Azure Serial Console to access Grand Unified Bootloader (GRUB) and single-user mode in Linux virtual machines (VMs) so you can troubleshoot boot issues and recover access. GRUB runs early in the boot process, before the Linux kernel loads and before services such as Secure Shell (SSH) start, so you can't reach it through SSH. In GRUB, you can modify the boot configuration to boot into single-user mode.
 
 Single-user mode is a minimal environment with minimal functionality. It can be useful for investigating boot issues, file system issues, or network issues. Fewer services can run in the background and, depending on the runlevel, a file system might not even be automatically mounted.
 
@@ -34,9 +37,7 @@ Single-user mode is also useful in situations where your VM might be configured 
 
 To enter single-user mode, enter GRUB when your VM is booting, and modify the boot configuration in GRUB. See detailed instructions for entering GRUB in the next section. If your VM is set up to display GRUB, you can use the restart button within your VM's serial console to restart the VM and display GRUB.
 
-:::image type="content" source="media/serial-console-grub-single-user-mode/restart-vm-button.png" alt-text="Screenshot of the Restart VM button displayed in the tool bar." border="false":::
-
-## General GRUB access
+## Access GRUB in Serial Console
 
 To access GRUB, reboot your VM while the Serial Console pane is open. Some distributions require keyboard input to show GRUB, and others automatically show GRUB for a few seconds to allow user keyboard input to cancel the timeout.
 
@@ -44,13 +45,13 @@ To be able to access single-user mode, you want to ensure that GRUB is enabled o
 
 ### Restart your VM to access GRUB in Serial Console
 
-You can restart your VM within Serial Console by hovering over the **Restart** button and then selecting **Restart VM**. A notification about the restart is displayed at the bottom of the pane.
+You can restart your VM within Serial Console by opening the **Restart VM** menu in the toolbar and then selecting **Restart VM**. A notification about the restart is displayed at the bottom of the pane.
 
 You can also restart your VM by running a SysRq "b" command if [SysRq](./serial-console-nmi-sysrq.md) is enabled. To learn what to expect from GRUB when you reboot, see the distribution-specific instructions in the next sections.
 
-:::image type="content" source="media/serial-console-grub-single-user-mode/restart-button-ubuntu.gif" alt-text="Animated GIF shows a command-line interface. The user selects Restart VM in the tool bar, and then the V M within Serial Console is restarted.":::
+:::image type="content" source="media/serial-console-grub-single-user-mode/restart-vm-button.png" alt-text="Screenshot of the Restart VM menu in the Azure Serial Console toolbar, showing the Restart VM and Reset VM (Hard) options." lightbox="media/serial-console-grub-single-user-mode/restart-vm-button.png":::
 
-## General single-user mode access
+## Access single-user mode on Linux VMs
 
 You might need manual access to single-user mode when you haven't configured an account with password authentication. Modify the GRUB configuration to manually enter single-user mode. After doing this, see the "Use single-user mode to reset or add a password" section for further instructions.
 
@@ -66,7 +67,7 @@ After you're in single-user mode, add a new user with sudo privileges by doing t
 
 ### GRUB access in RHEL
 
-RHEL comes with GRUB enabled out of the box. To enter GRUB, reboot your VM by running `sudo reboot`, and then press any key. The GRUB pane should be displayed. If it isn't, ensure that the following lines are present in your GRUB file (`/etc/default/grub`):
+RHEL comes with GRUB enabled out of the box. To enter GRUB, reboot your VM by running `sudo reboot`, and then press any key. The GRUB pane should be displayed. If it isn't, ensure that the following lines are present in your GRUB file (`/etc/default/grub`).
 
 **For RHEL 8**
 
@@ -90,7 +91,7 @@ GRUB_CMDLINE_LINUX="console=tty1 console=ttyS0,115200n8 earlyprintk=ttyS0,115200
 > [!NOTE]
 > Red Hat also provides documentation for booting into Rescue Mode, Emergency Mode, or Debug Mode, and for resetting the root password. For instructions, see [Terminal menu editing during boot](https://aka.ms/rhel7grubterminal).
 
-### Single-User mode in RHEL 6.9+ and 7.4+
+### Single-user mode in RHEL 6.9+ and 7.4+
 
 For RHEL 7.4+ or 6.9+, to enable single-user mode in the GRUB prompts, see [Booting into single-user mode](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/5/html/installation_guide/s1-rescuemode-booting-single).
 
@@ -110,7 +111,7 @@ If you've set up GRUB and root access by using the preceding instructions, you c
 
    You'll be prompted for the administrator password before you can enter single-user mode. This password is the one you created in the previous instructions.
 
-    :::image type="content" source="media/serial-console-grub-single-user-mode/rhel-enter-emergency-shell.gif" alt-text="Animated GIF shows a command-line interface. The user selects a server, locates the end of the kernel line, and then enters the specified text.":::
+    :::image type="content" source="media/serial-console-grub-single-user-mode/rhel-enter-emergency-shell.gif" alt-text="Screenshot of editing a RHEL GRUB boot entry in Serial Console to enter single-user mode." lightbox="media/serial-console-grub-single-user-mode/rhel-enter-emergency-shell.gif":::
 
 ### Enter single-user mode without root account enabled in RHEL
 
@@ -120,7 +121,6 @@ If you didn't enable the root user by following the earlier instructions, you ca
 > If you're using SELinux, when you reset the root password, be sure to follow the additional steps that are described in the [Red Hat documentation](https://aka.ms/rhel7grubterminal).
 
 1. To enter GRUB, press Esc as you restart the VM.
-
 1. In GRUB, press E to edit the OS that you want to boot into. The OS is usually listed on the first line.
 1. Find the kernel line. In Azure, it starts with *linux16*.
 1. At the end of the line, add *rd.break* to the end of the line. Leave a space between the kernel line and *rd.break*.
@@ -136,12 +136,12 @@ If you didn't enable the root user by following the earlier instructions, you ca
 1. In RHEL, SELinux enforcing mode protects the OS from any changes. You can run `touch /.autorelabel` to relabel the file system after the password is changed.
 1. After you're done, enter `reboot -f` to reboot.
 
-:::image type="content" source="media/serial-console-grub-single-user-mode/rhel-emergency-mount-no-root.gif" alt-text="Animated GIF shows the process of entering single-user mode without root account enabled in RHEL in command-line interface.":::
+:::image type="content" source="media/serial-console-grub-single-user-mode/rhel-emergency-mount-no-root.gif" alt-text="Screenshot of entering emergency mode in RHEL without the root account enabled, remounting /sysroot, and restarting." lightbox="media/serial-console-grub-single-user-mode/rhel-emergency-mount-no-root.gif":::
 
 > [!NOTE]
 > Running through the preceding instructions drops you into the emergency shell so that you can also perform tasks such as editing `fstab`. However, we ordinarily suggest that you reset your root password and use it to enter single-user mode.
 
-## Access for CentOS
+## Access GRUB and single-user mode in CentOS
 
 Much like Red Hat Enterprise Linux, single-user mode in CentOS requires GRUB and the root user to be enabled.
 
@@ -153,7 +153,7 @@ CentOS comes with GRUB enabled out of the box. To enter GRUB, reboot your VM by 
 
 To enable single-user mode in CentOS, follow the earlier instructions for RHEL.
 
-## Access for Ubuntu
+## Access GRUB and single-user mode in Ubuntu
 
 Ubuntu images don't require a root password. If the system boots into single-user mode, you can use it without additional credentials.
 
@@ -164,7 +164,6 @@ To access GRUB, press and hold Esc while the VM is booting.
 By default, Ubuntu images might not automatically display the GRUB pane. You can change the setting by doing the following:
 
 1. In a text editor, open the */etc/default/grub.d/50-cloudimg-settings.cfg* file.
-
 1. Change the `GRUB_TIMEOUT` value to a non-zero value.
 1. In a text editor, open */etc/default/grub*.
 1. Comment out the `GRUB_HIDDEN_TIMEOUT=1` line.
@@ -185,14 +184,13 @@ If Ubuntu can't boot normally, it drops you into single-user mode automatically.
 After you've tried the preceding instructions, there might be a situation (such as a forgotten root password) where you're still unable to access single-user mode in your Ubuntu VM. You can also tell the kernel to run `/bin/bash` as init, rather than the system init. This action gives you a bash shell and allows for system maintenance. Use the following instructions:
 
 1. In GRUB, press E to edit your boot entry (the Ubuntu entry).
-
 1. Look for the line that starts with *linux*, and then look for *ro*.
 1. Replace *ro* with *rw init=/bin/bash*.
 
     This action mounts your file system as read-write and uses `/bin/bash` as the init process.
 1. Press Ctrl+X to reboot with these settings.
 
-## Access for CoreOS
+## Access GRUB and single-user mode in CoreOS
 
 Single-user mode in CoreOS requires GRUB to be enabled.
 
@@ -205,12 +203,11 @@ To access GRUB, press any key while your VM is booting.
 If CoreOS can't boot normally, it drops you into single-user mode automatically. To enter single-user mode manually, do the following:
 
 1. In GRUB, press E to edit your boot entry.
-
 1. Look for the line that starts with *linux$*. There should be two instances of the line, each encapsulated in a different *if...else* clause.
 1. Append *coreos.autologin=ttyS0* to the end of each *linux$* line.
 1. Press Ctrl+X to reboot with these settings and enter single-user mode.
 
-## Access for SUSE SLES
+## Access GRUB and single-user mode in SUSE SLES
 
 Newer images of SLES 12 SP3+ allow access via the serial console if the system boots into emergency mode.
 
@@ -219,7 +216,6 @@ Newer images of SLES 12 SP3+ allow access via the serial console if the system b
 GRUB access in SLES requires a bootloader configuration via YaST. To create the configuration, do the following:
 
 1. Use SSH to sign in to your SLES VM, and then run `sudo yast bootloader`. Press Tab, press Enter, and then use the arrow keys to navigate through the menu.
-
 1. Go to **Kernel Parameters**, and then select the **Use serial console** check box.
 1. Add `serial --unit=0 --speed=9600 --parity=no` to the **Console** arguments.
 1. Press F10 to save your settings and exit.
@@ -227,14 +223,13 @@ GRUB access in SLES requires a bootloader configuration via YaST. To create the 
 
     The default timeout for GRUB is **1s**. You can modify this setting by changing the `GRUB_TIMEOUT` variable in the */etc/default/grub* file.
 
-:::image type="content" source="media/serial-console-grub-single-user-mode/sles-yast-grub-config.gif" alt-text="Animated GIF shows the process of creating the bootloader configuration via YaST.":::
+:::image type="content" source="media/serial-console-grub-single-user-mode/sles-yast-grub-config.gif" alt-text="Screenshot of creating the GRUB bootloader configuration in YaST for a SLES VM." lightbox="media/serial-console-grub-single-user-mode/sles-yast-grub-config.gif":::
 
 ### Single-user mode in SUSE SLES
 
 If SLES can't boot normally, you're automatically dropped into the emergency shell. To enter the emergency shell manually, do the following:
 
 1. In GRUB, press E to edit your boot entry (the SLES entry).
-
 1. Look for the kernel line that starts with *linux*.
 1. Append *systemd.unit=emergency.target* to the end of the kernel line.
 1. Press Ctrl+X to reboot with these settings and enter the emergency shell.
@@ -242,7 +237,7 @@ If SLES can't boot normally, you're automatically dropped into the emergency she
    > [!NOTE]
    > This action drops you into the emergency shell with a read-only file system. To edit any files, remount the file system with read-write permissions. To do so, enter `mount -o remount,rw /` in the shell.
 
-## Access for Oracle Linux
+## Access GRUB and single-user mode in Oracle Linux
 
 Much like Red Hat Enterprise Linux, single-user mode in Oracle Linux requires GRUB and the root user to be enabled.
 
@@ -254,13 +249,9 @@ Oracle Linux comes with GRUB enabled out of the box. To enter GRUB, reboot your 
 
 To enable single-user mode in Oracle Linux, follow the earlier instructions for RHEL.
 
-## Next steps
+## References
 
-To learn more about Serial Console, see:
-
-* [Linux Serial Console documentation](serial-console-linux.md)
-* [Use Serial Console for NMI and SysRq calls](serial-console-nmi-sysrq.md)
-* [Serial Console for Windows VMs](../windows/serial-console-windows.md)
-* [Boot diagnostics](../windows/boot-diagnostics.md)
-
- 
+- [Linux Serial Console documentation](serial-console-linux.md)
+- [Use Serial Console for NMI and SysRq calls](serial-console-nmi-sysrq.md)
+- [Serial Console for Windows VMs](../windows/serial-console-windows.md)
+- [Boot diagnostics](../windows/boot-diagnostics.md)
