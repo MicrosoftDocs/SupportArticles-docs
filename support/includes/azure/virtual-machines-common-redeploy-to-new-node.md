@@ -3,7 +3,7 @@ author: cynthn
 ms.service: azure-virtual-machines
 ms.topic: include
 ms.date: 09/22/2022
-ms.author: cynthn
+ms.author: diberry
 ---
 ## Use the Azure portal
 1. Go to the [Azure portal](https://portal.azure.com), select the VM you wish to redeploy.

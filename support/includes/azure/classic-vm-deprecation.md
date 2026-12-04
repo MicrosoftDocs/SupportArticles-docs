@@ -3,7 +3,7 @@ author: cynthn
 ms.service: azure-virtual-machines
 ms.topic: include
 ms.date: 05/19/2023
-ms.author: cynthn
+ms.author: diberry
 ---
 
 > [!IMPORTANT]

@@ -3,7 +3,7 @@ author: cynthn
 ms.service: virtual-machines-windows
 ms.topic: include
 ms.date: 10/26/2018
-ms.author: cynthn
+ms.author: diberry
 ---
 The following table lists the possible upload and capture combinations of Windows generalized (gen.) and specialized (spec.) OS images. The combinations that will process without any errors are indicated by a Y, and those that will throw errors are indicated by an N. The causes and resolutions for the different errors you will run into are given below the table.
 

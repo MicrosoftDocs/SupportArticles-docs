@@ -1,6 +1,6 @@
 ---
 author: rwestMSFT
-ms.author: randolphwest
+ms.author: diberry
 ms.date: 01/20/2023
 ms.service: sql
 ms.topic: include
