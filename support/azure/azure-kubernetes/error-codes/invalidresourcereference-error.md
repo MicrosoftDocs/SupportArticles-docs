@@ -1,26 +1,26 @@
 ---
-title: Troubleshoot the InvalidResourceReference error code
-description: Learn how to troubleshoot the InvalidResourceReference error when you try to create and deploy an Azure Kubernetes Service (AKS) cluster or update an AKS cluster.
-ms.date: 09/16/2026
+title: Troubleshoot InvalidResourceReference error code in AKS
+description: Learn how to troubleshoot the InvalidResourceReference error when you create, update, or scale an Azure Kubernetes Service (AKS) cluster. Find causes and fixes.
+ms.date: 12/02/2026
 manager: dcscontentpm
 ms.topic: troubleshooting
 author: kaushika-msft
 ms.author: kaushika
-ms.reviewer: pinghe, shipu.yao, zhixinsun
+ms.reviewer: pinghe, shipu.yao, zhixinsun, kaushika
 ms.service: azure-kubernetes-service
 #Customer intent: As an Azure Kubernetes user, I want to troubleshoot the InvalidResourceReference error code so that I can successfully create and deploy an Azure Kubernetes Service (AKS) cluster.
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
 ai-usage: ai-assisted
 ---
-# Troubleshoot the InvalidResourceReference error code
+# Troubleshoot the "InvalidResourceReference" error code in Azure Kubernetes Service
 
 ## Summary
 
-Use this article to troubleshoot the `InvalidResourceReference` error when you create, deploy, or update an Azure Kubernetes Service (AKS) cluster so you can complete the operation successfully.
+This article helps you troubleshoot the `InvalidResourceReference` error code that occurs when you create, deploy, update, or scale an Azure Kubernetes Service (AKS) cluster or node pool. Identify the cause and apply a solution so you can complete the operation successfully.
 
 ## Symptom 1
 
-When you try to create an AKS cluster, you receive the following error message:
+When you try to create an AKS cluster, you receive the following error message.
 
 > Code="InvalidResourceReference"
 >
@@ -50,7 +50,7 @@ If you manually modify or delete the referenced resource, you might encounter di
 
 ## Symptom 2
 
-When you try to update an AKS cluster, you receive the following error message:
+When you try to update an AKS cluster, you receive the following error message.
 
 > Code="InvalidResourceReference"  
 > Message="Resource  
@@ -69,7 +69,7 @@ Rerun the `az aks update` command with the `load-balancer-outbound-ips` paramete
 
 ## Symptom 3
 
-When you create, scale, upgrade, or update a node pool, the operation fails with an `InvalidResourceReference` error message that resembles the following example:
+When you create, scale, upgrade, or update a node pool, the operation fails with an `InvalidResourceReference` error message that resembles the following example.
 
 > Code="InvalidResourceReference"  
 > Message="Create or update VMSS  
@@ -82,7 +82,7 @@ When you create, scale, upgrade, or update a node pool, the operation fails with
 
 ### Cause 3
 
-This issue occurs when you move the virtual network that was associated with the AKS cluster during cluster creation to another resource group or subscription. AKS and the underlying Virtual Machine Scale Set (VMSS) continue to reference the original virtual network resource ID. As a result, node pool operations that require VMSS updates fail because the virtual network can no longer be found at its original resource path.
+This issue occurs when you move the virtual network that was associated with the AKS cluster during cluster creation to another resource group or subscription. AKS and the underlying Azure Virtual Machine Scale Set continue to reference the original virtual network resource ID. As a result, node pool operations that require Virtual Machine Scale Set updates fail because the virtual network can no longer be found at its original resource path.
 
 Moving the virtual network of an AKS cluster isn't supported. As documented in [Move operation support for networking resources](/azure/azure-resource-manager/management/move-limitations/networking-move-limitations), if you move the virtual network for an AKS cluster, the AKS cluster stops working.
 
@@ -94,7 +94,7 @@ To resolve the issue, create a new AKS cluster that references the virtual netwo
 
 ## Symptom 4
 
-An AKS managed Bastion operation fails with an `InvalidResourceReference` error that identifies a public IP address. 
+An AKS-managed Azure Bastion operation fails with an `InvalidResourceReference` error that identifies a public IP address. 
 
 The following is an example of the error message.
 
@@ -108,7 +108,7 @@ The public IP reference has an invalid resource ID or resource type, or the publ
 
 ### Solution 4
 
-Check the referenced public IP's **Properties** in the Azure portal.
+Check the referenced public IP's **Properties** in the [Azure portal](https://portal.azure.com).
 
 You can also use the Azure CLI to check the public IP's properties.
 
@@ -134,6 +134,6 @@ For allocation and usage requirements, see [Azure Bastion public IP requirements
 
 ## References
 
-[General troubleshooting of AKS cluster creation issues](../create-upgrade-delete/troubleshoot-aks-cluster-creation-issues.md)
+- [General troubleshooting of AKS cluster creation issues](../create-upgrade-delete/troubleshoot-aks-cluster-creation-issues.md)
 
  
