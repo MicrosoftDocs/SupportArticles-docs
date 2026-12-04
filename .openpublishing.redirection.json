@@ -16738,6 +16738,18 @@
       "redirect_url": "/dynamics365/supply-chain/production-control/report-production-orders-as-finished#inventory-dimensions-when-you-reverse-reporting-as-finished"
     },
     {
+      "source_path": "support/dynamics-365/supply-chain/costing/aging-report-discrepancies.md",
+      "redirect_url": "/dynamics365/supply-chain/cost-management/inventory-aging-report#compare-values-by-site-and-warehouse"
+    },
+    {
+      "source_path": "support/dynamics-365/supply-chain/costing/indirect-costs-process-report-has-deleted-orders.md",
+      "redirect_url": "/previous-versions/troubleshoot/dynamics-365/supply-chain/costing/indirect-costs-process-report-has-deleted-orders"
+    },
+    {
+      "source_path": "support/dynamics-365/supply-chain/costing/check-open-quantities-not-show-physically-received-purchase-orders.md",
+      "redirect_url": "/dynamics365/supply-chain/cost-management/inventory-close#check-open-quantities-before-inventory-close"
+    },
+    {
       "source_path": "support/sql/analysis-services/no-dimension-hierarchy-properties.md",
       "redirect_url": "/previous-versions/troubleshoot/sql/analysis-services/no-dimension-hierarchy-properties"
     },
