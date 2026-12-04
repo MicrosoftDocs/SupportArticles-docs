@@ -181,7 +181,7 @@ items:
             - name: Free/busy information is unavailable
               href: ../calendars/free-busy/diagnose-free-busy-unavailability.md
             - name: Free/busy is unavailable within the same tenant
-              href: ../calendars/troubleshoot-same-tenant-free-busy.md          
+              href: ../calendars/free-busy/troubleshoot-same-tenant-free-busy.md          
             - name: Free/busy lookup fails with invalid room work hours
               href: ../calendars/free-busy/free-busy-room-invalid-work-hours.md
             - name: Google attendee availability and address space endpoint
