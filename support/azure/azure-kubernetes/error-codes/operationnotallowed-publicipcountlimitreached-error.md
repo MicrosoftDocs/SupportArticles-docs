@@ -1,14 +1,18 @@
 ---
-title: Troubleshoot OperationNotAllowed or PublicIPCountLimitReached error
+title: Troubleshoot OperationNotAllowed or PublicIPCountLimitReached error in AKS
 description: Troubleshoot the OperationNotAllowed or PublicIPCountLimitReached quota error in AKS to create and deploy clusters successfully. Follow the steps now.
-ms.date: 04/03/2024
-editor: v-jsitser
-ms.reviewer: rissing, chiragpa, erbookbi, v-leedennis, dorinalecu
+ms.date: 12/04/2026
+ms.topic: troubleshooting
+manager: dcscontentpm
+author: kaushika-msft
+ms.author: kaushika
+ms.reviewer: rissing, chiragpa, erbookbi, v-leedennis, dorinalecu, kaushika
 ms.service: azure-kubernetes-service
 #Customer intent: As an Azure Kubernetes user, I want to troubleshoot the OperationNotAllowed or PublicIPCountLimitReached quota error code so that I can successfully create and deploy an Azure Kubernetes Service (AKS) cluster.
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
+ai-usage: ai-assisted
 ---
-# Troubleshoot the OperationNotAllowed or PublicIPCountLimitReached quota error
+# Troubleshoot the "OperationNotAllowed" or "PublicIPCountLimitReached" quota error in Azure Kubernetes Service
 
 ## Summary
 
@@ -16,7 +20,7 @@ This article explains how to troubleshoot the `OperationNotAllowed` or `PublicIP
 
 ## Symptoms
 
-When you try to create an AKS cluster, you receive the following error message:
+When you try to create an AKS cluster, you receive the following error message.
 
 > **Code="OperationNotAllowed"**
 >
@@ -36,7 +40,7 @@ When you try to create an AKS cluster, you receive the following error message:
 >
 > Submit a request for Quota increase at `https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/<parameter-id>` by specifying parameters listed in the 'Details' section for deployment to succeed. Please read more about quota limits at `https://learn.microsoft.com/azure/azure-supportability/per-vm-quota-requests`"
 
-Or, you receive the following error message:
+Or, you receive the following error message.
 
 > Reconcile standard load balancer failed.
 >
@@ -56,16 +60,12 @@ You've exhausted the quota for a resource in an SKU's region.
 
 Typically, these error messages provide a link to create a support ticket to increase the quota for that SKU. In most cases, these requests are approved automatically, and the increased quota will be available in a short time.
 
-If you don't have the link to request a quota increase, make the request in the Azure portal, as follows:
+If you don't have the link to request a quota increase, make the request in the [Azure portal](https://portal.azure.com) as follows:
 
 1. In the [Azure portal](https://portal.azure.com), search for and select **Quotas**.
-
 1. Select **Microsoft.Compute** to view the list of quota records.
-
 1. Use the **Location** list to filter for records from only your region.
-
 1. In the specific record that's out-of-quota, select the pencil icon at the end of the record row.
-
 1. In the **Request quota increase** pane, complete the **New limit** field, and then select **Submit**.
 
 After your quota increase request is approved, you can retry the cluster creation operation.
@@ -74,8 +74,6 @@ After your quota increase request is approved, you can retry the cluster creatio
 
 Alternatively, you can reprovision the cluster in a different region or SKU that has enough capacity for your cluster.
 
-## More information
+## References
 
 - [General troubleshooting of AKS cluster creation issues](../create-upgrade-delete/troubleshoot-aks-cluster-creation-issues.md)
-
- 

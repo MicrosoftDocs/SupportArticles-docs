@@ -1,26 +1,31 @@
 ---
-title: InvalidLoadBalancerProfileAllocatedOutboundPorts Error Code
-description: Learn how to fix the InvalidLoadBalancerProfileAllocatedOutboundPorts error during AKS cluster create or update operations. Use the steps now.
-ms.date: 05/06/2024
-ms.reviewer: jotavar, v-weizhu
+title: Troubleshoot InvalidLoadBalancerProfileAllocatedOutboundPorts error code in AKS
+description: Learn how to fix the InvalidLoadBalancerProfileAllocatedOutboundPorts error during AKS cluster create or update by adjusting SNAT ports. Follow the steps now.
+ms.date: 12/02/2026
+ms.topic: troubleshooting
+manager: dcscontentpm
+author: kaushika-msft
+ms.author: kaushika
+ms.reviewer: jotavar, v-weizhu, kaushika
 ms.service: azure-kubernetes-service
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
 #Customer intent: As an Azure Kubernetes Services (AKS) user, I want to fix the InvalidLoadBalancerProfileAllocatedOutboundPorts error so that I can create or update an AKS cluster successfully.
+ai-usage: ai-assisted
 ---
 
-# InvalidLoadBalancerProfileAllocatedOutboundPorts error when creating or updating an AKS cluster
+# Troubleshoot the "InvalidLoadBalancerProfileAllocatedOutboundPorts" error code when you create or update an Azure Kubernetes Service cluster
 
 ## Summary
 
-Learn how to identify and resolve the "InvalidLoadBalancerProfileAllocatedOutboundPorts" error code so you can create or update an AKS cluster successfully.
+The "InvalidLoadBalancerProfileAllocatedOutboundPorts" error occurs when an Azure Kubernetes Service (AKS) cluster create or update operation specifies an unfeasible combination of nodes, outbound IPs, and allocated SNAT ports. This article explains how to identify the cause and resolve the error so that your operation succeeds.
 
 ## Prerequisites
 
-[Azure CLI](/cli/azure/install-azure-cli), version 2.53.0 or a later version. To find your installed version, run the `az --version` command.
+Ensure you have [Azure CLI](/cli/azure/install-azure-cli) installed and configured (version 2.53.0 or a later version). To find your installed version, run the `az --version` command.
 
 ## Symptoms
 
-An AKS cluster create or update operation fails and returns the following error message:
+An AKS cluster create or update operation fails and returns the following error message.
 
 > Code: InvalidLoadBalancerProfileAllocatedOutboundPorts  
 > Message: Load balancer profile allocated ports 8000 is not in an allowable range given the number of nodes and IPs provisioned. Total node count 9 requires 72000 ports but only 64000 ports are available given 1 outbound public IPs. Refer to `https://aka.ms/aks/slb-ports` for more details.
@@ -42,7 +47,7 @@ The "InvalidLoadBalancerProfileAllocatedOutboundPorts" error occurs when the spe
 
 To resolve the "InvalidLoadBalancerProfileAllocatedOutboundPorts" error, follow these steps:
 
-1. Use the following formula to check if the desired configuration is feasible:
+1. Use the following formula to check if the desired configuration is feasible.
 
     ```code
     64,000 ports per IP / <outbound ports per node> * <number of outbound IPs> = <maximum number of nodes in the cluster>
@@ -51,12 +56,8 @@ To resolve the "InvalidLoadBalancerProfileAllocatedOutboundPorts" error, follow 
     > [!NOTE]
     > When performing this check, make sure you consider node surges that happen during cluster upgrades and other operations. AKS defaults to one buffer node for upgrade operations, but this number can be modified using the [maxSurge](/azure/aks/upgrade-aks-cluster#customize-node-surge-upgrade) parameter.
 
-2. Change the cluster's node count, the number of outbound frontend IP addresses, or the number of SNAT ports per node.
+1. Change the cluster's node count, the number of outbound frontend IP addresses, or the number of SNAT ports per node. For more information about how to configure the allocated outbound ports and examples and calculations of the number of ports you might need, see [Configure the allocated outbound ports](/azure/aks/load-balancer-standard#configure-the-allocated-outbound-ports).
 
-    For more information about how to configure the allocated outbound ports and examples and calculations of the number of ports you might need, see [Configure the allocated outbound ports](/azure/aks/load-balancer-standard#configure-the-allocated-outbound-ports).
+## References
 
-## Reference
-
-[Use Source Network Address Translation (SNAT) for outbound connections](/azure/load-balancer/load-balancer-outbound-connections)
-
- 
+- [Use Source Network Address Translation (SNAT) for outbound connections](/azure/load-balancer/load-balancer-outbound-connections)
