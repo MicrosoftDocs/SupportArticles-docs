@@ -124,7 +124,7 @@ VMs might restart due to internal VM issues or hardware issues, such as an OS di
 For more information, see the following articles:
 
 - [Windows crash dump information](../../..//windows-server/performance/memory-dump-file-options.md)
-- [Linux crash dump information](../linux/serial-console-nmi-sysrq.md#distribution-specific-documentation)
+- [Linux crash dump information](../linux/serial-console-nmi-sysrq.md#distribution-specific-sysrq-documentation)
 
 ### Storage-related forced shutdowns
 
