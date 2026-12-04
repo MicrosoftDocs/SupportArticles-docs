@@ -1,8 +1,10 @@
 ---
-title: Azure Serial Console for Windows
-description: Bi-Directional Serial Console for Azure Virtual Machines and Virtual Machine Scale Sets using a Windows example.
+title: Azure Serial Console for Windows VMs and scale sets
+description: Use the Azure Serial Console to access Windows VMs and virtual machine scale sets, enable SAC, run CMD or PowerShell, and send NMI calls. Learn how.
 services: virtual-machines
 documentationcenter: ''
+ms.topic: troubleshooting
+ms.reviewer: mimckitt, mbifeld
 author: kaushika-msft
 manager: dcscontentpm
 tags: azure-resource-manager
@@ -10,13 +12,12 @@ ms.service: azure-virtual-machines
 ms.collection: windows
 ms.tgt_pltfrm: vm-windows
 ms.workload: infrastructure-services
-ms.date: 10/23/2026
+ms.date: 12/03/2026
 ms.author: kaushika
-ms.reviewer: mbifeld
 ms.custom: sap:Cannot connect to my VM
+ai-usage: ai-assisted
 ---
-
-# Azure Serial Console for Windows
+# Azure Serial Console for Windows VMs and scale sets
 
 **Applies to:** :heavy_check_mark: Windows VMs
 
@@ -24,9 +25,9 @@ ms.custom: sap:Cannot connect to my VM
 
 ## Summary
 
-This article provides an overview of using the Azure Serial Console with Windows virtual machines (VMs) and virtual machine scale set instances. It includes instructions for enabling the serial console on Windows VMs, using the serial console to access a command prompt or PowerShell instance, and using the serial console for non-maskable interrupt (NMI) calls.
+Use the Azure Serial Console to access Windows virtual machines (VMs) and virtual machine scale set instances when network or OS problems prevent normal connections. Learn how to enable the serial console, open a CMD or PowerShell instance, and send non-maskable interrupt (NMI) calls to troubleshoot unresponsive VMs.
 
-The Serial Console in the Azure portal provides access to a text-based console for Windows VMs and virtual machine scale set instances. This serial connection connects to the COM1 serial port of the VM or virtual machine scale set instance, providing access to it independent of the network or operating system state. The serial console can only be accessed by using the Azure portal and is allowed only for those users who have an access role of Contributor or higher to the VM or virtual machine scale set.
+The Serial Console in the [Azure portal](https://portal.azure.com) provides access to a text-based console for Windows VMs and virtual machine scale set instances. This serial connection connects to the COM1 serial port of the VM or virtual machine scale set instance, providing access to it independent of the network or operating system state. The serial console can only be accessed by using the Azure portal and is allowed only for those users who have an access role of Contributor or higher to the VM or virtual machine scale set.
 
 Serial Console works in the same manner for VMs and virtual machine scale set instances. In this doc, all mentions to VMs will implicitly include virtual machine scale set instances unless otherwise stated.
 
@@ -52,7 +53,7 @@ Newer Windows Server images on Azure have [Special Administration Console](/prev
 
 For older Windows Server images (created before February 2018), you can automatically enable the serial console through the Azure portal's run command feature. In the Azure portal, select **Run command**, then select the command named **EnableEMS** from the list.
 
-:::image type="content" source="media/serial-console-windows/run-command.png" alt-text="Screenshot of the Run command page of the Azure portal, with EnableEMS command highlighted.":::
+:::image type="content" source="media/serial-console-windows/run-command.png" alt-text="Screenshot of the Run command page of the Azure portal, with EnableEMS command highlighted." lightbox="media/serial-console-windows/run-command.png":::
 
 Alternatively, to manually enable the serial console for Windows VMs/virtual machine scale set created before February 2018, follow these steps:
 
@@ -62,12 +63,9 @@ Alternatively, to manually enable the serial console for Windows VMs/virtual mac
     * `bcdedit /emssettings EMSPORT:1 EMSBAUDRATE:115200`
 1. Reboot the system for the SAC console to be enabled.
 
-    :::image type="content" source="media/serial-console-windows/reboot-system.gif" alt-text="Animated GIF shows process of rebooting the system and enabling the SAC console.":::
-
 If needed, the SAC can be enabled offline as well:
 
 1. Attach the windows disk for which you want SAC configured as a data disk to the existing VM.
-
 1. From an administrative command prompt, run the following commands:
    * `bcdedit /store <mountedvolume>\boot\bcd /ems {default} on`
    * `bcdedit /store <mountedvolume>\boot\bcd /emssettings EMSPORT:1 EMSBAUDRATE:115200`
@@ -81,7 +79,6 @@ If [SAC](/previous-versions/windows/it-pro/windows-server-2003/cc787940(v=ws.10)
 If you need to enable Windows boot loader prompts to display in the serial console, you can add the following additional options to your boot configuration data. For more information, see [bcdedit](/windows-hardware/drivers/devtest/bcdedit--set).
 
 1. Connect to your Windows VM or virtual machine scale set instance by using Remote Desktop.
-
 1. From an administrative command prompt, run the following commands:
    * `bcdedit /set {bootmgr} displaybootmenu yes`
    * `bcdedit /set {bootmgr} timeout 10`
@@ -98,27 +95,23 @@ If you need to enable Windows boot loader prompts to display in the serial conso
 
 1. Connect to the serial console. If you successfully connect, the prompt is **SAC>**:
 
-   :::image type="content" source="media/serial-console-windows/connect-sac.png" alt-text="Screenshot of the output of the command for connecting to the serial console, which prompts SAC>." border="false":::
+   :::image type="content" source="media/serial-console-windows/connect-sac.png" alt-text="Screenshot of the output of the command for connecting to the serial console, which prompts SAC>." lightbox="media/serial-console-windows/connect-sac.png" border="false":::
 
 1. Enter `cmd` to create a channel that has a CMD instance.
-
 1. Enter `ch -si 1` or press the `<esc>+<tab>` shortcut keys to switch to the channel that's running the CMD instance.
-
 1. Press **Enter**, and then enter sign-in credentials with administrative permissions.
-
 1. After you've entered valid credentials, the CMD instance opens.
-
 1. To start a PowerShell instance, enter `PowerShell` in the CMD instance, and then press **Enter**.
 
-   :::image type="content" source="media/serial-console-windows/start-powershell.png" alt-text="Screenshot of the output of the start PowerShell command." border="false":::
+   :::image type="content" source="media/serial-console-windows/start-powershell.png" alt-text="Screenshot of the output of the start PowerShell command." lightbox="media/serial-console-windows/start-powershell.png" border="false":::
 
 ### Use the serial console for NMI calls
 
 A non-maskable interrupt (NMI) is designed to create a signal that software on a virtual machine won't ignore. Historically, NMIs have been used to monitor for hardware issues on systems that required specific response times. Today, programmers and system administrators often use NMI as a mechanism to debug or troubleshoot systems that are not responding.
 
-The serial console can be used to send an NMI to an Azure virtual machine by using the keyboard icon in the command bar. After the NMI is delivered, the virtual machine configuration will control how the system responds. Windows can be configured to crash and create a memory dump file when receiving an NMI.
+The serial console can be used to send an NMI to an Azure virtual machine by selecting **Send** > **Send Non-Maskable Interrupt (NMI)** in the toolbar. After the NMI is delivered, the virtual machine configuration will control how the system responds. Windows can be configured to crash and create a memory dump file when receiving an NMI.
 
-:::image type="content" source="media/serial-console-windows/send-nmi.png" alt-text="Screenshot of Send Non-Maskable Interrupt (NMI) button in the command bar.":::
+:::image type="content" source="media/serial-console-windows/send-nmi.png" alt-text="Screenshot of the Send menu with the Send Non-Maskable Interrupt (NMI) option in the Serial Console toolbar." lightbox="media/serial-console-windows/send-nmi.png":::
 
 For information on configuring Windows to create a crash dump file when it receives an NMI, see [How to generate a crash dump file by using an NMI](https://support.microsoft.com/help/927069/how-to-generate-a-complete-crash-dump-file-or-a-kernel-crash-dump-file).
 
@@ -132,11 +125,11 @@ The Windows Subsystem for Linux (WSL) has been enabled for Windows Server 2019 o
 
 ### Restart your Windows VM/virtual machine scale set instance within Serial Console
 
-You can initiate a restart within the serial console by navigating to the power button and clicking "Restart VM". This will initiate a VM restart, and you will see a notification within the Azure portal regarding the restart.
+You can initiate a restart within the serial console by opening the **Restart VM** menu in the toolbar and selecting **Restart VM**. This will initiate a VM restart, and you will see a notification within the Azure portal regarding the restart.
 
 This is useful in situations where you may want to access the boot menu without leaving the serial console experience.
 
-:::image type="content" source="media/serial-console-windows/restart-button-windows.gif" alt-text="Animated GIF shows process of restarting VM within Serial Console.":::
+:::image type="content" source="media/serial-console-windows/restart-button-windows.png" alt-text="Screenshot of the Restart VM menu in the Serial Console toolbar, with Restart VM and Reset VM (Hard) options." lightbox="media/serial-console-windows/restart-button-windows.png":::
 
 ## Disable the Serial Console
 
@@ -246,6 +239,8 @@ The serial console has screen reader support built in. Navigating around with a 
 
 ## Common scenarios for accessing the serial console
 
+The following table lists common scenarios where you might need to access the serial console and the corresponding actions to take.
+
 Scenario          | Actions in the serial console
 :------------------|:-----------------------------------------
 Incorrect firewall rules | Access Serial Console and fix Windows Firewall rules.
@@ -257,6 +252,8 @@ Interacting with bootloader | Access BCD through the serial console. For informa
 ## Known issues
 
 We're aware of some issues with the serial console and the VM's operating system. Here's a list of these issues and steps for mitigation for Windows VMs. These issues and mitigations apply for both VMs and virtual machine scale set instances. If these don't match the error you're seeing, see the common serial console service errors at [Common Serial Console errors](./serial-console-errors.md).
+
+The following table lists known issues with the serial console on Windows VMs and their corresponding mitigations.
 
 Issue                             |   Mitigation
 :---------------------------------|:--------------------------------------------|
@@ -294,10 +291,8 @@ A. Your image is likely misconfigured for serial console access. For information
 
 A. Yes, it is! See [Get started with Serial Console](serial-console-overview.md#get-started-with-serial-console).
 
-## Next steps
+## References
 
-* For an in-depth guide to CMD and PowerShell commands you can use in the Windows SAC, see [Windows commands: CMD and PowerShell](serial-console-cmd-ps-commands.md).
-* The serial console is also available for [Linux](../linux/serial-console-linux.md) VMs.
-* Learn more about [boot diagnostics](boot-diagnostics.md).
-
- 
+- For an in-depth guide to CMD and PowerShell commands you can use in the Windows SAC, see [Windows commands: CMD and PowerShell](serial-console-cmd-ps-commands.md).
+- The serial console is also available for [Linux](../linux/serial-console-linux.md) VMs.
+- Learn more about [boot diagnostics](boot-diagnostics.md).

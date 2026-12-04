@@ -1,8 +1,10 @@
 ---
-title: Azure Serial Console for SysRq and NMI calls
-description: Using Serial Console for SysRq and NMI calls in Azure virtual machines.
+title: Use Azure Serial Console for SysRq and NMI calls
+description: Learn how to use Azure Serial Console to send SysRq and NMI calls to a Linux VM, troubleshoot unresponsive systems, and generate crash dumps. Get started now.
 services: virtual-machines
 documentationcenter: ''
+ms.topic: troubleshooting
+ms.reviewer: mimckitt, mbifeld
 author: kaushika-msft
 manager: dcscontentpm
 tags: azure-resource-manager
@@ -11,53 +13,52 @@ ms.service: azure-virtual-machines
 ms.collection: linux
 ms.tgt_pltfrm: vm-linux
 ms.workload: infrastructure-services
-ms.date: 10/16/2015
+ms.date: 12/03/2026
 ms.author: kaushika
+ai-usage: ai-assisted
 ---
-
-
 # Use the Azure Serial Console for SysRq and NMI calls
 
 **Applies to:** :heavy_check_mark: Linux Virtual Machines(VMs)
 
 ## Summary
 
-This article describes how to use the Azure Serial Console to send System Request (SysRq) and Non-Maskable Interrupt (NMI) calls to a Linux virtual machine (VM) in Azure. SysRq and NMI calls are often used for troubleshooting and debugging purposes, especially when a VM is unresponsive or experiencing critical issues. The Serial Console provides a way to send these commands directly to the VM's kernel, allowing you to perform actions such as safely rebooting the system, killing processes, or generating crash dumps for analysis.
+Use Azure Serial Console to send System Request (SysRq) and Non-Maskable Interrupt (NMI) calls to a Linux virtual machine (VM) in Azure. These calls help you troubleshoot an unresponsive VM, reboot it safely, or generate crash dumps for analysis. The Serial Console provides a way to send these commands directly to the VM's kernel, allowing you to perform actions such as safely rebooting the system, killing processes, or generating crash dumps for analysis.
 
-## System Request (SysRq)
+## SysRq key sequence overview
 
 A SysRq is a sequence of keys understood by the Linux operation system kernel, which can trigger a set of pre-defined actions. These commands are often used when virtual machine troubleshooting or recovery can't be performed through traditional administration. For example, if the VM isn't responding. Using the SysRq feature of Azure Serial Console mimics pressing of the SysRq key and characters entered on a physical keyboard.
 
 Once the SysRq sequence is delivered, the kernel configuration controls how the system responds. For information on enabling and disabling SysRq, see the *SysRq Admin Guide* [text](https://aka.ms/kernelorgsysreqdoc) | [markdown](https://aka.ms/linuxsysrq).
 
-The Azure Serial Console can be used to send a SysRq to an Azure virtual machine using the keyboard icon in the following command bar.
+The Azure Serial Console can be used to send a SysRq to an Azure virtual machine by selecting **Send** > **Send SysRq Command** in the toolbar.
 
-:::image type="content" source="media/serial-console-nmi-sysrq/command-menu.png" alt-text="Screenshot of the Azure Serial Console. The keyboard icon is highlighted, and its menu is visible. That menu contains a Send SysRq Command item.":::
+:::image type="content" source="media/serial-console-nmi-sysrq/command-menu.png" alt-text="Screenshot of the Send menu in the Azure Serial Console toolbar, showing the Send SysRq Command option." lightbox="media/serial-console-nmi-sysrq/command-menu.png":::
 
 Choosing "Send SysRq Command" opens a dialog, which provides common SysRq options or accept a sequence of SysRq commands entered into the dialog. This "Send SysRq Command allows for series of SysRq's to perform a high-level operation such as a safe reboot using: `REISUB`.
 
-:::image type="content" source="media/serial-console-nmi-sysrq/sysreq-ui.png" alt-text="Screenshot of the Send SysRq Command to Guest dialog box when the entering key option is selected and REISUB is input into the following field." border="false":::
+:::image type="content" source="media/serial-console-nmi-sysrq/sysreq-ui.png" alt-text="Screenshot of the Send SysRq Command dialog with Enter key or key sequence to send below selected and REISUB entered in the field." lightbox="media/serial-console-nmi-sysrq/sysreq-ui.png" border="false":::
 
 The SysRq command can't be used on virtual machines that are stopped or whose kernel is in a non-responsive state. For example, a kernel panic.
 
-### Enable SysRq
+### Enable SysRq commands on a Linux VM
 
-As described in the *SysRq Admin Guide*, SysRq can be configured such that all, none, or only certain commands are available. You can enable all SysRq commands using the following step, but it doesn't survive a reboot:
+As described in the *SysRq Admin Guide*, SysRq can be configured such that all, none, or only certain commands are available. You can enable all SysRq commands using the following step, but it doesn't survive a reboot.
 
 ```console
 echo "1" >/proc/sys/kernel/sysrq
 ```
 
-To make the SysReq configuration persistent, you can do the following to enable all SysRq commands
+To make the SysReq configuration persistent, you can do the following to enable all SysRq commands:
 
 1. Adding this line to */etc/sysctl.conf* <br>
     `kernel.sysrq = 1`
 1. Rebooting or updating sysctl by running <br>
     `sysctl -p`
 
-### Command Keys
+### SysRq command keys and their functions
 
-From the SysRq Admin Guide:
+The following table is from the SysRq Admin Guide. It's a list of SysRq command keys and their corresponding functions.
 
 |Command| Function
 | ------| ----------- |
@@ -89,36 +90,36 @@ From the SysRq Admin Guide:
 |``z``  |    Dump the ftrace buffer
 |``0``-``9`` | Sets the console log level, controlling which kernel messages are printed to your console. (``0``, for example would make it so that only emergency messages like PANICs or OOPSes would make it to your console.)
 
-### Distribution-specific documentation ###
+### Distribution-specific SysRq documentation
 
 For distribution-specific documentation on SysRq and steps to configure Linux to create a crash dump when it receives a SysRq "Crash" command, see the following links:
 
-#### Ubuntu ####
+#### Ubuntu
 
-- [Kernel Crash Dump](https://help.ubuntu.com/lts/serverguide/kernel-crash-dump.html)
+- [Kernel Crash Dump](https://ubuntu.com/server/docs/how-to/software/kernel-crash-dump/)
 
-#### Red Hat ####
+#### Red Hat
 
 - [What is the SysRq Facility and how do I use it?](https://access.redhat.com/articles/231663)
 - [How to use the SysRq facility to collect information from a RHEL server](https://access.redhat.com/solutions/2023)
 
-#### SUSE ####
+#### SUSE
 
 - [Configure kernel core dump capture](https://www.suse.com/support/kb/doc/?id=3374462)
 
-#### CoreOS ####
+#### CoreOS
 
 - [Collecting crash logs](https://github.com/coreos/docs/blob/master/os/collecting-crash-logs.md)
 
-## Non-Maskable Interrupt (NMI)
+## Non-Maskable Interrupt overview
 
 A non-maskable interrupt (NMI) creates a signal that software on a virtual machine doesn't ignore. Historically, NMIs are used to monitor for hardware issues on systems that required specific response times. Today, programmers, and system administrators often use NMI as a mechanism to debug or troubleshoot systems that aren't responding.
 
-The Serial Console can be used to send an NMI to an Azure virtual machine using the keyboard icon in the following command bar. Once the NMI is delivered, the virtual machine configuration controls how the system responds. Linux operating systems can be configured to crash and create a memory dump the operating system receives an NMI.
+The Serial Console can be used to send an NMI to an Azure virtual machine by selecting **Send** > **Send Non-Maskable Interrupt (NMI)** in the toolbar. Once the NMI is delivered, the virtual machine configuration controls how the system responds. Linux operating systems can be configured to crash and create a memory dump the operating system receives an NMI.
 
-:::image type="content" source="media/serial-console-nmi-sysrq/command-menu.png" alt-text="Screenshot of the Serial Console. The keyboard icon is highlighted, and its menu is visible. That menu contains a Send Non-Maskable Interrupt item.":::
+:::image type="content" source="media/serial-console-nmi-sysrq/command-menu.png" alt-text="Screenshot of the Send menu in the Azure Serial Console toolbar, showing the Send Non-Maskable Interrupt (NMI) option." lightbox="media/serial-console-nmi-sysrq/command-menu.png":::
 
-### Enable NMI
+### Enable NMI panic on a Linux VM
 
 For Linux systems that support sysctl for configuring kernel parameters, you can enable a panic when receiving this NMI by using the following commands:
 
@@ -129,29 +130,27 @@ For Linux systems that support sysctl for configuring kernel parameters, you can
 
 For more information on Linux kernel configurations, including `unknown_nmi_panic`, `panic_on_io_nmi`, and `panic_on_unrecovered_nmi`, see: [Documentation for /proc/sys/kernel/*](https://www.kernel.org/doc/Documentation/sysctl/kernel.txt). For distribution-specific documentation  on NMI and steps to configure Linux to create a crash dump when it receives an NMI, see the following links:
 
-### Ubuntu
+#### Ubuntu
 
-- [Kernel Crash Dump](https://help.ubuntu.com/lts/serverguide/kernel-crash-dump.html)
+- [Kernel Crash Dump](https://ubuntu.com/server/docs/how-to/software/kernel-crash-dump/)
 
-### Red Hat
+#### Red Hat
 
 - [What is an NMI and what can I use it for?](https://access.redhat.com/solutions/4127)
 - [How can I configure my system to crash when NMI switch is pushed?](https://access.redhat.com/solutions/125103)
 - [Crash Dump Admin Guide](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/kernel_administration_guide/kernel_crash_dump_guide)
 
-### SUSE
+#### SUSE
 
 - [Configure kernel core dump capture](https://www.suse.com/support/kb/doc/?id=3374462)
 
-### CoreOS
+#### CoreOS
 
 - [Collecting crash logs](https://github.com/coreos/docs/blob/master/os/collecting-crash-logs.md)
 
-## Next steps
+## References
 
-- The main Serial Console Linux documentation page is located [here](serial-console-linux.md).
+- The main Serial Console Linux documentation page - [Azure Serial Console for Linux](serial-console-linux.md)
 - Use Serial Console to boot into [GRUB and enter single user mode](serial-console-grub-single-user-mode.md)
 - The Serial Console is also available for [Windows](../windows/serial-console-windows.md) VMs
 - Learn more about [boot diagnostics](../windows/boot-diagnostics.md)
-
- 
