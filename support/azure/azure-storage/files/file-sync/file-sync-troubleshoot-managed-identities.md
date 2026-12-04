@@ -4,8 +4,8 @@ description: Troubleshoot common issues when your Azure File Sync deployment is 
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 12/17/2025
-author: khdownie
-ms.author: kendownie
+author: normesta
+ms.author: normesta
 ---
 # Troubleshoot Azure File Sync managed identity issues
 

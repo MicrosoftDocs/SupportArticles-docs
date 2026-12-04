@@ -1,11 +1,11 @@
 ---
 title: Use Debug-StorageSyncServer cmdlet
 description: Use the Debug-StorageSyncServer cmdlet to diagnose and fix Azure File Sync server issues, including connectivity and sync errors. Run checks now.
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 07/21/2025
-ms.author: kendownie
+ms.author: normesta
 ms.custom: sap:File Sync, copilot-scenario-highlight
 ---
 # Use Debug-StorageSyncServer cmdlet 

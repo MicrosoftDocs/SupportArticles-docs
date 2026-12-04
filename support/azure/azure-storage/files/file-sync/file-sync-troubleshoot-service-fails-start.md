@@ -1,11 +1,11 @@
 ---
 title: Troubleshoot Storage Sync Agent service (FileSyncSvc) when it fails to start
 description: Fix Storage Sync Agent service (FileSyncSvc) startup failures after Azure File Sync agent install or upgrade. Follow these steps now.
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 07/21/2025
-ms.author: kendownie
+ms.author: normesta
 ms.custom: sap:File Sync, copilot-scenario-highlight
 ---
 # Storage Sync Agent service (FileSyncSvc) fails to start

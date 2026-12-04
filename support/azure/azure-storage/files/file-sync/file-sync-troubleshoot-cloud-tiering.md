@@ -1,11 +1,11 @@
 ---
 title: Troubleshoot Azure File Sync cloud tiering
 description: Troubleshoot common issues with cloud tiering in an Azure File Sync deployment.
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 02/04/2025
-ms.author: kendownie
+ms.author: normesta
 ms.reviewer: vritikanaik, v-weizhu
 ms.custom: sap:File Sync
 ---

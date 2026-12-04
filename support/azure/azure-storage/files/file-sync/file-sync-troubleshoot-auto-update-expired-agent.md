@@ -1,11 +1,11 @@
 ---
 title: Troubleshoot Auto Update for expired Azure File Sync agents    
 description: Troubleshoot Auto Update when an Azure File Sync agent is near expiration or expired, verify metadata and connectivity, and restore updates now.
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 07/21/2025
-ms.author: kendownie
+ms.author: normesta
 ms.custom: sap:File Sync, copilot-scenario-highlight
 ---
 # Auto Update can't upgrade a "to be expired" or expired Azure File Sync agent
