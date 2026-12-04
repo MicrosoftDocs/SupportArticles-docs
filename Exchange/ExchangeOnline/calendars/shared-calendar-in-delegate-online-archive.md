@@ -38,8 +38,6 @@ Consider the following scenario:
 
 - User A's Microsoft Outlook client has [shared calendar improvements](https://support.microsoft.com/office/shared-calendars-updates-in-outlook-for-windows-7b856d16-840f-41cc-997d-a95dab7a6414) enabled.
 
-  **Note:** Shared calendar improvements are enabled by default in all recent versions of Outlook and all channels for Outlook for Microsoft 365.
-
 In this scenario, User A's Outlook client might display:
 
 - User B's archived shared calendar in User A's [Online Archive](https://support.microsoft.com/office/manage-email-storage-with-online-archive-mailboxes-1cae7d17-7813-4fe8-8ca2-9a5494e9a721) folder.
@@ -48,7 +46,7 @@ In this scenario, User A's Outlook client might display:
 
   `<User B's calendar name> - Online Archive - <User A's email address>`
 
-  **Note**: Only Outlook desktop clients and Outlook on the web display the Online Archive folder. MRM archives any shared calendar items based on the DPT retention period.
+  Note that only Outlook desktop clients and Outlook on the web display the Online Archive folder. MRM archives any shared calendar items based on the DPT retention period.
 
 ## Cause
 
@@ -58,7 +56,7 @@ After the retention period, MRM archives any shared calendar folders that are in
 
 - The MRM retention policy applies a DPT to archive the entire mailbox.
 
-**Note:** If you revoke delegate access to the shared calendars, MRM doesn't remove the archived shared calendars from the delegate's Online Archive mailbox.
+If you revoke delegate access to the shared calendars, MRM doesn't remove the archived shared calendars from the delegate's Online Archive mailbox.
 
 ## Workaround
 
@@ -68,16 +66,18 @@ To work around this issue, choose from the following options:
 
   - Unassign the default MRM retention policy that archives the delegate's entire mailbox. However, this approach might not be compatible with your organization's mailbox retention requirements.
 
+    After the policy is unassigned, the delegate can optionally delete the archived shared calendar(s) from their Online Archive mailbox. Deleting an archived shared calendar doesn't affect the principal's calendar. If the delegate deletes the archived calendar while the policy is still assigned, MRM re-creates the folder the next time items in the delegate's copy of the shared calendar need to be archived.
+
   - Disable shared calendar improvements in Outlook. However, this approach disables important calendar features such as [instant sync](https://support.microsoft.com/office/calendar-sharing-in-microsoft-365-b576ecc3-0945-4d75-85f1-5efafb8a37b4), and reduces Outlook's overall performance. Also, new features won't be added to the legacy shared calendar model.
 
-  **Note**: If shared calendar items are already archived, removing the MRM policy or disabling shared calendar improvements won't remove the archived shared calendar items or the archived shared calendar folders.
+    If shared calendar items are already archived, removing the MRM policy or disabling shared calendar improvements won't remove the archived shared calendar items or the archived shared calendar folders.
 
 - To hide shared calendars that appear in a delegate's Online Archive folder in Outlook, follow these steps:
 
   > [!NOTE]
   > To use the following procedure, you must be the owner of the delegate's mailbox or have full access permissions to it. Run the procedure on a Microsoft Windows computer that has the Outlook desktop client installed and an Outlook profile for the delegate's mailbox.
   
-  1. Determine whether your Outlook installation is a [32-bit or 64-bit](https://support.microsoft.com/office/what-version-of-outlook-do-i-have-b3a9568c-edb5-42b9-9825-d48d82b2257c) version by checking **File** \> **Office** **account** \> **About** **Outlook**.
+  1. Determine whether your Outlook installation is a [32-bit or 64-bit](https://support.microsoft.com/office/what-version-of-outlook-do-i-have-b3a9568c-edb5-42b9-9825-d48d82b2257c) version by checking **File** \> **Office account** \> **About Outlook**.
   
   2. Download and extract the latest 32-bit or 64-bit [MFCMAPI](https://github.com/stephenegriffin/mfcmapi/releases) release to match your Outlook installation.
   
@@ -97,7 +97,7 @@ To work around this issue, choose from the following options:
   
   9. Select the **Boolean** checkbox, and then select **OK**.
  
-      **Note:** If you need to hide additional calendars, repeat steps 9 to 11 for each calendar.
+     If you need to hide additional calendars, repeat steps 9 to 11 for each calendar.
        
   10. Exit the application by closing all MFCMAPI windows.
   

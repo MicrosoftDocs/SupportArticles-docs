@@ -3,7 +3,7 @@ author: cynthn
 ms.service: azure-virtual-machines
 ms.topic: include
 ms.date: 06/27/2024
-ms.author: cynthn
+ms.author: diberry
 ---
 ## Issue: Custom image provisioning errors
 Provisioning errors arise if you upload or capture a generalized VM image as a specialized VM image or vice versa. The former will cause a provisioning timeout error and the latter will cause a provisioning failure. To deploy your custom image without errors, you must ensure that the type of the image does not change during the capture process.

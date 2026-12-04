@@ -1,10 +1,10 @@
 ---
 title: Troubleshoot Azure File Sync agent installation and server registration
 description: Troubleshoot common issues with installing the Azure File Sync agent and registering Windows Server with the Storage Sync Service. 
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.date: 07/14/2025
-ms.author: kendownie
+ms.author: normesta
 ms.custom: sap:File Sync
 ---
 

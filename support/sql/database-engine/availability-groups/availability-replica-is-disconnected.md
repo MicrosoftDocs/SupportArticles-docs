@@ -1,8 +1,8 @@
 ---
 title: Availability Replica is Disconnected in an Availability Group
 description: Identify possible causes for why a replica is disconnected within an Always On availability group.
-author: MashaMSFT
-ms.author: mathoma
+author: pochiraju
+ms.author: rajpo
 ms.reviewer: randolphwest
 ms.date: 05/08/2024
 ms.custom: sap:Always On Availability Groups (AG)
