@@ -16738,6 +16738,14 @@
       "redirect_url": "/dynamics365/supply-chain/production-control/report-production-orders-as-finished#inventory-dimensions-when-you-reverse-reporting-as-finished"
     },
     {
+      "source_path": "support/dynamics-365/supply-chain/production/unpick-raw-material-lines-for-reported-as-finished-products.md",
+      "redirect_url": "/dynamics365/supply-chain/production-control/tasks/end-production-order#end-a-production-order-1"
+    },
+    {
+      "source_path": "support/dynamics-365/supply-chain/production/late-selection-not-respected-reset-status-recurring-batch-job.md",
+      "redirect_url": "/dynamics365/supply-chain/production-control/reverse-production-order-status#late-selection-in-recurring-batch-jobs"
+    },
+    {
       "source_path": "support/dynamics-365/supply-chain/costing/aging-report-discrepancies.md",
       "redirect_url": "/dynamics365/supply-chain/cost-management/inventory-aging-report#compare-values-by-site-and-warehouse"
     },
