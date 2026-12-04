@@ -14,6 +14,8 @@ items:
     items:
       - name: Can't enable extensions for InPrivate browsing by using Group Policy
         href: manageability/enable-extension-inprivate-policy.md
+      - name: Default browser setting doesn't persist
+        href: manageability/edge-default-browser-reverts.md
       - name: Install, update, or roll back failures for Edge and Edge WebView2
         href: manageability/update-install-rollback-failures.md
   - name: Security and Privacy
@@ -52,6 +54,9 @@ items:
         href: development/video-playback-issues.md
       - name: Unexpected SmartScreen block or warning on website
         href: development/unexpected-block-warning.md
+      - name: WebView2 control shows a blank or white page
+        href: development/webview2-control-shows-blank-white-page.md
+      - name: WebView2 fails in a Windows service or as the SYSTEM account
+        href: development/webview2-fails-as-system-user.md
       - name: WebView2 is unexpectedly installed on Windows Server operating systems
         href: development/webview2-unexpected-install-windows-server.md
-
