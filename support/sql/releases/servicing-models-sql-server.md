@@ -1,8 +1,9 @@
 ---
-title: Servicing models for SQL Server
-description: This article describes the information regarding servicing channels for currently supported versions of SQL Server.
-ms.date: 04/08/2025
-ms.reviewer: jopilov, ramakoni, v-sidong
+title: Servicing Models for SQL Server
+description: Learn how SQL Server delivers fixes through CUs, ODs, GDRs, and SPs, and how support phases affect the updates you receive.
+ms.date: 12/03/2026
+ai-usage: ai-assisted
+ms.reviewer: jopilov
 ms.topic: concept-article
 ms.custom: sap:Installation, Patching, Upgrade, Uninstall
 ---
@@ -12,28 +13,53 @@ ms.custom: sap:Installation, Patching, Upgrade, Uninstall
 _Original product version:_ &nbsp; SQL Server (all supported versions)  
 _Original KB number:_ &nbsp; 935897
 
-This article provides more information about servicing channels for currently supported versions of Microsoft SQL Server. The criteria for fixes includes workaround availability, customer effect, reproducibility, the complexity of the code that must be changed, and so on.  
+## Summary
 
-To determine the version, edition, and the latest updates of your SQL Server instance, review [Determine the version, edition, and update level of SQL Server and its components](https://support.microsoft.com/help/321185). For details about the support cycle for each product, check [mainstream lifecycle](/lifecycle/products/?products=sql-server). To understand the various options that are available for SQL Server products that have reached the end of support, review [SQL Server end of support options](/sql/sql-server/end-of-support/sql-server-end-of-support-overview).
+This article describes the servicing models that Microsoft SQL Server uses to deliver fixes and updates: cumulative updates (CUs), on-demand fixes (ODs), and general distribution releases (GDRs). It explains what each update type contains, how often it's released, and who can request it. It also explains how security fixes and security updates are delivered, and which update types are available in each support phase. Use this information to decide which update to install for your SQL Server instance and to plan patching around the product lifecycle.
+
+The criteria for fixes include workaround availability, customer effect, reproducibility, the complexity of the code that must be changed, and so on.
+
+## Find your SQL Server version and support status
+
+To determine the version and edition of your SQL Server instance, and the latest updates available for that version, review:
+
+- [Find the version and edition of your SQL Server Database Engine](find-my-sql-version.md).
+- [Latest updates and version history for SQL Server](https://support.microsoft.com/help/321185).
+- [Latest updates and version history for SQL Server on Linux](https://support.microsoft.com/help/5122767).
+
+For details about the support cycle for each product, check the [mainstream lifecycle](/lifecycle/products/?products=sql-server) pages. To understand the options that are available for SQL Server products that reached the end of support, review [SQL Server end of support options](/sql/sql-server/end-of-support/sql-server-end-of-support-overview).
 
 ## Delivery mechanisms for SQL Server updates
 
-The SQL Server team uses a scheduled delivery model for releasing fixes and product updates. In the scheduled delivery model, a customer can receive a fix to address their most critical situations in a reasonable time. Additionally, a customer can receive a fix that has undergone rigorous testing and that is released on a scheduled basis. Therefore, the SQL Server team has created the following delivery mechanisms.
+The SQL Server team uses a scheduled delivery model for releasing fixes and product updates (also called patches or hotfixes). In the scheduled delivery model, a customer can receive a fix:
+
+- to address their most critical situations in a reasonable time.
+- that underwent rigorous testing and that is released on a scheduled basis.
+
+The SQL Server team has the following delivery mechanisms: cumulative updates (CUs), on-demand fixes (ODs), and general distribution releases (GDRs). The following sections describe what each mechanism contains, how often it's released, and who can request it.
+
+For SQL Server on Linux, updates are delivered through the cumulative update (CU) servicing channel, which includes both CU and GDR fixes. Unlike SQL Server on Windows, SQL Server on Linux doesn't have a separate GDR servicing channel. Microsoft releases Linux updates through supported Linux package repositories and publishes updated container images for supported container deployments.
 
 ### Cumulative update (CU)
 
-|Description|SQL Server 2017 and later versions (both Windows and Linux platforms) |SQL Server 2016 and earlier versions|
-|-|-|-|
-|**Contains**|All the fixes, improvements, and feature enhancements since the release version of the product.|All the fixes, improvements, and feature enhancements since the release version (RTM) or since the latest installed baseline Service Pack. |
-|**Release frequency** |Every month for the first year after a SQL Server release, and every two months for the remaining four years of the full 5-year [mainstream lifecycle](/lifecycle/products/?products=sql-server). |Every two months for a given baseline. |
-|**Localized content** |Will accommodate localized content, allowing new feature completeness and supportability enhancements to be delivered faster. ||
-|**Example** |[KB5016394 - Cumulative Update 17 for SQL Server 2019 (microsoft.com)](https://support.microsoft.com/topic/kb5016394-cumulative-update-17-for-sql-server-2019-3033f654-b09d-41aa-8e49-e9d0c353c5f7)|[B5001092 - Cumulative Update 17 for SQL Server 2016 SP2 (microsoft.com)](https://support.microsoft.com/topic/kb5001092-cumulative-update-17-for-sql-server-2016-sp2-5876a4d6-59ac-484a-93dc-4be456cd87d1)|
-|**Notes** |CU31 for 2017 is the last CU for SQL Server 2017. We'll ship only on-demand fixes and security updates for SQL Server 2017.|We no longer ship CUs for SQL Server 2016 and earlier versions. Only on-demand fixes and security updates will be shipped. For products that reached Extended Support End date, you will require [Extended Security Update (ESU) subscription](/sql/sql-server/end-of-support/sql-server-extended-security-updates) for receiving security updates. |
+A cumulative update is the primary scheduled update for SQL Server. Use a CU to get all fixes, improvements, and feature enhancements released since the product's release (RTM) or its baseline service pack.
+
+Any customer can request a cumulative update, regardless of their support offering.
 
 > [!NOTE]
-> The update can be requested by any customer, regardless of their support offering.
+> We no longer ship CUs for SQL Server 2016 and earlier versions. Only on-demand fixes and security updates will be shipped. For products that reached the Extended Support end date, such as SQL Server 2016, you need an [Extended Security Updates (ESU) subscription](/sql/sql-server/end-of-support/sql-server-extended-security-updates) to receive security updates.
+
+|Description|SQL Server 2017 and later versions (both Windows and Linux platforms) |
+|-|-|
+|**Contains**|All the fixes, improvements, and feature enhancements since the release version of the product.|
+|**Release frequency**|Every month for the first year after a SQL Server release, and every two months for the remaining four years of the full 5-year [mainstream lifecycle](/lifecycle/products/?products=sql-server).|
+|**Localized content**|Will accommodate localized content, allowing new feature completeness and supportability enhancements to be delivered faster.|
+|**Example**|[KB5048038 - Cumulative Update 17 for SQL Server 2022](https://support.microsoft.com/en-us/servicing/sql/sql-server-2022/cumulative-update/kb5048038-cu17)|
+|**Notes**|CU31 for 2017 is the last CU for SQL Server 2017. We ship only on-demand fixes and security updates for SQL Server 2017.|
 
 ### On-demand fixes (OD)
+
+An on-demand fix is a hotfix that you request when a critical problem can't wait for the next scheduled CU. An OD has the following characteristics:
 
 - Contains critical fix requests that satisfy all these conditions:
 
@@ -41,9 +67,9 @@ The SQL Server team uses a scheduled delivery model for releasing fixes and prod
   - There's no reasonable mitigation or workaround.
   - The problem causes significant impact to product or application functionality.
 
-- The hotfix can be requested by any customer, regardless of their support offering.
+- Any customer can request the hotfix, regardless of their support offering.
 
-- The hotfix is released on or before a mutually agreed-upon date based on the customer's need. The hotfix is targeted for a specific baseline, such as a cumulative update or a service pack.
+- The hotfix is released on or before a mutually agreed-upon date based on the customer's need. The hotfix targets a specific baseline, such as a cumulative update or a service pack.
 
 - This hotfix build can contain one or more fixes.
 
@@ -53,13 +79,15 @@ The SQL Server team uses a scheduled delivery model for releasing fixes and prod
 
 ### General distribution release (GDR)
 
-- A GDR addresses an issue that has a broad customer impact, security implications, or both. A GDR is determined and issued by Microsoft as appropriate and when appropriate. The number of GDRs is kept to a minimum.
+A general distribution release delivers security updates and other broadly impactful fixes. Microsoft decides when to issue a GDR. A GDR has the following characteristics:
 
-- A GDR can't be requested by a customer. Microsoft internally determines whether a reported hotfix is classified as and delivered as a GDR.
+- A GDR addresses an issue that has a broad customer impact, security implications, or both. Microsoft determines and issues a GDR as appropriate. The number of GDRs is kept to a minimum.
 
-- A GDR is released through the download center. A GDR is also released through Microsoft Update, Windows Update, or both.
+- Customers can't request a GDR. Microsoft internally determines whether a reported hotfix is classified as and delivered as a GDR.
 
-- For fixes to SQL Server versions that are out of extended support, review [What are Extended Security Updates for SQL Server?](/sql/sql-server/end-of-support/sql-server-extended-security-updates).
+- Microsoft releases a GDR through the download center, Microsoft Update, and Windows Update.
+
+- For fixes to SQL Server versions that are out of extended support, review [What are Extended Security Updates for SQL Server?](/sql/sql-server/end-of-support/sql-server-extended-security-updates)
 
 - Example: [KB5014356 - Description of the security update for SQL Server 2019 GDR: June 14, 2022](https://support.microsoft.com/topic/kb5014356-description-of-the-security-update-for-sql-server-2019-gdr-june-14-2022-568fdeaa-f05a-4f2e-8be5-b0a15d99fd8a)
 
@@ -70,56 +98,67 @@ A GDR can have either an RTM baseline or a CU baseline. The latest GDR version f
 
 #### Examples
 
+The following examples show how to find the latest GDR for your servicing baseline by using the SQL Server builds spreadsheet. For current builds, see [Latest updates and version history for SQL Server](https://support.microsoft.com/help/321185).
+
 **Determine the latest GDR for RTM baseline:**
 
-The following are the RTM GDRs that are available for SQL Server 2019 as of February 6, 2023 when you filter on RTM-GDR in *Cumulative Update or Security ID* column in [builds spreadsheet](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdownload.microsoft.com%2Fdownload%2Fd%2F3%2Fe%2Fd3e28f3d-6a4f-47ce-aaa5-9d74c5590ed6%2FSQLServerBuilds.xlsx&wdOrigin=BROWSELINK).
+1. Open the [SQL Server builds spreadsheet](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdownload.microsoft.com%2Fdownload%2Fd%2F3%2Fe%2Fd3e28f3d-6a4f-47ce-aaa5-9d74c5590ed6%2FSQLServerBuilds.xlsx&wdOrigin=BROWSELINK) and go to the sheet for your SQL Server version.
+1. Filter the **Cumulative Update or Security ID** column on **RTM-GDR**.
+1. Find the row with the latest **Release Date**. The **Build number** in that row is the latest GDR build for your RTM baseline.
 
-|Build number|KB number|KB URL|Release Date|Service Pack Level|Cumulative Update or Security ID|Servicing Model|
-|-|-|-|-|-|-|-|
-|15.0.2095.3|5014356|[https://support.microsoft.com/kb/5014356](https://support.microsoft.com/kb/5014356)|2022-06-14|NA|RTM-GDR|GDR|
-|15.0.2080.9|4583458|[https://support.microsoft.com/kb/4583458](https://support.microsoft.com/kb/4583458)|2021-01-12|NA|RTM-GDR|GDR|
-|15.0.2070.41|4517790|[https://support.microsoft.com/kb/4517790](https://support.microsoft.com/kb/4517790)|2019-11-04|NA|RTM-GDR|GDR|
-
-If you're a customer who opted for only GDR updates to the RTM version and no CUs, 15.0.2095.3 is the latest GDR build for your RTM-baseline.
+If you installed only GDR updates on the RTM version and no CUs, that build is the latest GDR for your instance. Because GDRs are cumulative, the latest RTM-GDR build includes fixes from all earlier RTM-GDR builds.
 
 **Determine the latest GDRs for a CU baseline:**
 
-If you're using CUs for your SQL Server instance, you can check whether there's a GDR available for a given CU by reviewing the **Cumulative Update or Security ID** column for the corresponding version in the builds spreadsheet, and checking the CU\<nn>-GDR entry (where nn is the current CU that's installed for your SQL Server version). For example, if you want to know whether there are any GDRs for SQL Server 2017 CU29, checking for "CU29-GDR" in *Cumulative Update or Security ID*
- reveals the following row.
+If you use CUs for your SQL Server instance, you can check whether a GDR is available for your installed CU:
 
-|Build number|KB number|KB URL|Release Date|Service Pack Level|Cumulative Update or Security ID|Servicing Model|
-|-|-|-|-|-|-|-|
-|14.0.3445.2|5014553|[https://support.microsoft.com/kb/5014553](https://support.microsoft.com/kb/5014553)|2022-06-14|NA|CU29-GDR|Cumulative Update with GDR|
+1. In the builds spreadsheet, go to the sheet for your SQL Server version.
+1. Filter the **Cumulative Update or Security ID** column on **CU\<nn>-GDR**, where `nn` is the number of the CU that's installed on your instance.
+1. If a row is returned, the **Build number** in that row is the latest GDR for your CU baseline. If no row is returned, no GDR is available for that CU.
 
 > [!NOTE]
-> If there's a CU that has a later version number than a CU\<nn>-GDR version, the later version includes the GDR fixes. Microsoft always recommends that you install the latest CU that's available for a given SQL Server version.
+> If a CU has a later build number than a CU\<nn>-GDR build, the later CU includes the GDR fixes. Microsoft recommends that you install the latest CU that's available for your SQL Server version.
+
+### Extended security updates (ESU)
+
+When SQL Server reaches the end of its support lifecycle, you can subscribe to Extended Security Updates. The subscription protects your servers for up to three years after the support lifecycle ends. Keep the subscription until you're ready to [migrate to Azure SQL](/azure/azure-sql/migration-guides) or upgrade to a newer version of SQL Server.
+
+Microsoft makes ESUs available if needed once a security vulnerability is discovered and rated as **Critical** by the [Microsoft Security Response Center (MSRC)](https://msrc.microsoft.com/update-guide). Therefore, there's no regular release cadence for SQL Server ESUs.
+
+For more information, see [What are Extended Security Updates for SQL Server](/sql/sql-server/end-of-support/sql-server-extended-security-updates)?
 
 ### Service pack (SP)
 
-- Service packs are no longer released for SQL Server 2017 and later versions.  
-
-- Service packs include hotfixes and fixes to issues that are reported through the Microsoft SQL Server community. Service packs can also include product and feature improvements.
-
-- Service packs are typically released on a yearly schedule.
-
-- Service packs might also include issues that our support organization feels must be addressed. The most common issues that are included affect customer support cases and customer satisfaction. These updates and components are conveniently bundled for easy downloading.
-
-- Service packs are cumulative. Each new service pack contains all the fixes that are in previous service packs, together with any new fixes. You don't have to install a previous service pack before you install the latest service pack. To find the list of fixes and cumulative updates that a service pack includes, review its release documentation.
-
-- Example: [KB5003279 - SQL Server 2016 Service Pack 3 release information](https://support.microsoft.com/topic/kb5003279-sql-server-2016-service-pack-3-release-information-46ab9543-5cf9-464d-bd63-796279591c31)
+A service pack is a cumulative update package that Microsoft used to release for SQL Server 2016 and earlier versions. Microsoft no longer releases service packs for SQL Server 2017 and later versions.
 
 ## Security fixes and security updates
 
-**Security fixes:** Fixes that are generally shipped in a CU for which components in a fix list table for the corresponding CU are set to **SQL Security**. (For more information, see [Explanation of Fix areas column in the Fix list KB articles for cumulative updates and service packs](../database-engine/install/windows/naming-schema-and-fix-area.md#explanation-of-fix-areas-column-in-the-fix-list-kb-articles-for-cumulative-updates-and-service-packs)). Or, for which a component for the corresponding fix is set to Security Infrastructure in the detailed fix list table in the [builds spreadsheet](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdownload.microsoft.com%2Fdownload%2Fd%2F3%2Fe%2Fd3e28f3d-6a4f-47ce-aaa5-9d74c5590ed6%2FSQLServerBuilds.xlsx&wdOrigin=BROWSELINK). These are the fixes that are made to the security components of a SQL Server database engine.
+SQL Server distinguishes between security fixes and security updates. Both help you keep an instance secure, but they're identified and delivered differently.
 
-**Security updates:** A security fix to address vulnerabilities that can be used to compromise your SQL Server installation. These are released through a GDR (either an RTM-GDR or a CU-GDR). Subsequent CUs or GDRs include these security updates. Microsoft advises customers to install the latest product releases, security updates, service packs, and cumulative updates to remain as secure as possible. For more information, see [Fixed Lifecycle Policy](/lifecycle/policies/fixed).
+### Security fixes
 
-To check whether a GDR is a security update, you should review the release documentation for the corresponding GDR. Security updates always have an associated Common Vulnerability and Exposure (CVE) note. For example, the documentation for CU29-GDR ("[KB5014553 - Description of the security update for SQL Server 2017 CU29: June 14, 2022](https://support.microsoft.com/topic/024a90f1-1173-4ade-9c18-816ee7150458)") has a link to [CVE-2022-29143](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2022-29143) that opens in the Security Update Guide on the Microsoft - MSRC website. For more information, see [Coming Soon: New Security Update Guide Notification System](https://msrc.microsoft.com/blog/2022/01/coming-soon-new-security-update-guide-notification-system/).
+Security fixes are fixes that Microsoft generally ships in a CU for which components in a fix list table for the corresponding CU are set to **SQL Security**. For more information, see [Explanation of Fix areas column in the Fix list KB articles for cumulative updates and service packs](naming-schema-and-fix-area.md#explanation-of-fix-areas-column-in-the-fix-list-kb-articles-for-cumulative-updates-and-service-packs).
+
+A fix is also a security fix if a component for the corresponding fix is set to Security Infrastructure in the detailed fix list table in the [builds spreadsheet](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fdownload.microsoft.com%2Fdownload%2Fd%2F3%2Fe%2Fd3e28f3d-6a4f-47ce-aaa5-9d74c5590ed6%2FSQLServerBuilds.xlsx&wdOrigin=BROWSELINK). These fixes address the security components of a SQL Server database engine.
+
+### Security updates
+
+A security update is a security fix that addresses vulnerabilities in your SQL Server installation. Microsoft releases these updates through a GDR (either an RTM-GDR or a CU-GDR). Subsequent CUs or GDRs include these security updates.
+
+To stay secure, install the latest product releases, security updates, service packs, and cumulative updates. For more information, see [Fixed Lifecycle Policy](/lifecycle/policies/fixed).
+
+### Check whether a GDR is a security update
+
+To check whether a GDR is a security update, review the release documentation for the corresponding GDR. Security updates always have an associated Common Vulnerability and Exposure (CVE) note.
+
+For example, the documentation for CU29-GDR ("[KB5014553 - Description of the security update for SQL Server 2017 CU29: June 14, 2022](https://support.microsoft.com/topic/024a90f1-1173-4ade-9c18-816ee7150458)") includes a link to [CVE-2022-29143](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2022-29143) that opens in the Security Update Guide on the Microsoft - MSRC website.
 
 > [!NOTE]
 > GDRs don't necessarily have to be security updates. For example, "[KB4517790 - Servicing Update for SQL Server 2019 RTM](https://support.microsoft.com/topic/kb4517790-servicing-update-for-sql-server-2019-rtm-7faa2daf-df06-276d-40c2-9d33961de5f6)" is a non-security GDR release.
 
 ## Support phase and release vehicle matrix
+
+The available release vehicles for a SQL Server version depend on its support phase: mainstream support, extended support, or Extended Security Updates (ESU).
 
 |Support phase |Mainstream support |Extended support |Extended security updates |
 |-|-|-|-|
@@ -133,6 +172,12 @@ The following figure shows an overview of the support cycle for a typical produc
 
 ### SQL Server 2016 and earlier versions
 
-The following figure shows an overview of the support cycle for a typical product. Both the original release version support cycle and the first service pack support cycle are shown.
+The following figure shows an overview of the support cycle for a typical product. It shows both the original release version support cycle and the first service pack support cycle.
 
-:::image type="content" source="media/servicing-models-sql-server/overview-support-cycle-2016.png" alt-text="Screenshot shows an overview of the support cycle for a typical product of SQL Server 2016 and later versions.":::
+:::image type="content" source="media/servicing-models-sql-server/overview-support-cycle-2016.png" alt-text="Screenshot shows an overview of the support cycle for a typical product of SQL Server 2016 and earlier versions.":::
+
+## Related content
+
+- [Updates to the Microsoft Update detection logic](new-mu-servicing-model.md)
+- [Frequently asked questions, used terms and acronyms](faq-acronyms.md)
+- [SQL Server Extended Security Updates enabled by Azure Arc](/sql/sql-server/azure-arc/extended-security-updates)
