@@ -1,11 +1,11 @@
 ---
 title: Troubleshoot Azure File Sync sync group management
 description: Troubleshoot common issues in managing Azure File Sync sync groups, including cloud endpoint creation and server endpoint creation, deletion, and health.
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 01/23/2025
-ms.author: kendownie
+ms.author: normesta
 ms.reviewer: v-weizhu, vritikanaik
 ms.custom: sap:File Sync
 ---

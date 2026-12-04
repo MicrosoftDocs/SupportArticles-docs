@@ -2,13 +2,13 @@
 title: Understand Microsoft Entra Connect 1.4.xx.x and device disappearance
 description: This document describes an issue that arises with version 1.4.xx.x of Microsoft Entra Connect
 services: active-directory
-author: billmath
+author: diberry
 manager: daveba
 ms.service: entra-id
 ms.workload: identity
 ms.topic: reference
 ms.date: 06/30/2021
-ms.author: billmath
+ms.author: diberry
 ms.custom: sap:Azure AD Domain Services
 ---
 

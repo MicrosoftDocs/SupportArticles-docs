@@ -1,11 +1,11 @@
 ---
 title: Collect logs and traces on the Azure File Sync server
 description: Collect logs and traces on an Azure File Sync server with AFSDiag to troubleshoot sync issues quickly. Follow these steps and send results to support.
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 07/21/2025
-ms.author: kendownie
+ms.author: normesta
 ms.custom: sap:File Sync, copilot-scenario-highlight
 ---
 

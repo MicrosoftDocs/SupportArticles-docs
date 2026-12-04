@@ -3,7 +3,7 @@ author: cynthn
 ms.service: azure-virtual-machines
 ms.topic: include
 ms.date: 10/26/2018
-ms.author: cynthn
+ms.author: diberry
 ---
 When you try to create a new Azure Virtual Machine (VM), the common errors you encounter are provisioning failures or allocation failures.
 

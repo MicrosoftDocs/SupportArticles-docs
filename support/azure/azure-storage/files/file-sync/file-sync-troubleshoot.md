@@ -1,11 +1,11 @@
 ---
 title: Troubleshoot Azure File Sync
 description: Troubleshoot common Azure File Sync issues, including sync errors, agent installation failures, and cloud tiering problems. Learn how to resolve them quickly.
-author: khdownie
+author: normesta
 ms.service: azure-file-storage
 ms.topic: troubleshooting
 ms.date: 07/21/2025
-ms.author: kendownie
+ms.author: normesta
 ms.custom: sap:File Sync, copilot-scenario-highlight
 ---
 # Troubleshoot Azure File Sync

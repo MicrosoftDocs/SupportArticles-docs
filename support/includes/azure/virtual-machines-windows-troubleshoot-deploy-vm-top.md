@@ -3,7 +3,7 @@ author: cynthn
 ms.service: virtual-machines-windows
 ms.topic: include
 ms.date: 06/04/2024
-ms.author: cynthn
+ms.author: diberry
 ---
 The following top issues may help resolve your issue. To start troubleshooting, review these steps:
 
