@@ -1,17 +1,18 @@
 ---
 title: Troubleshoot Windows Update network and proxy issues on Azure VMs
-description: Learn how to diagnose and fix network connectivity, proxy, and firewall issues that block Windows Update on Azure virtual machines.
-author: scotro
-ms.author: scotro
-ms.reviewer: jarrettr, macla, glimoli, azurevmcptcic
+description: Learn how to fix Windows Update network, proxy, and firewall issues on Azure virtual machines. Follow these steps to restore updates today.
 manager: dcscontentpm
+author: kaushika-msft
+ms.author: kaushika
+ms.reviewer: jarrettr, macla, glimoli, azurevmcptcic, scotro
 ms.service: azure-virtual-machines
 ms.collection: windows
 ms.topic: troubleshooting
-ms.date: 07/13/2026
+ms.date: 12/04/2026
 ms.custom:
 - sap:Windows Update and OS Upgrades
 - pcy:WinComm Devices Deploy
+ai-usage: ai-assisted
 ---
 
 # Troubleshoot Windows Update network and proxy issues on Azure VMs
@@ -52,8 +53,9 @@ The most common causes of Windows Update network failures on Azure VMs are:
 - **UDR forcing traffic through a firewall appliance**: Routes that direct internet-bound traffic through a Network Virtual Appliance (NVA) that doesn't allow Windows Update URLs.
 - **Proxy misconfiguration**: A proxy configured in WinHTTP or the system environment that doesn't pass through Windows Update traffic.
 - **DNS resolution failures**: Custom DNS settings that can't resolve Windows Update hostnames.
-- **TLS/certificate issues**: The VM's trusted root certificates are outdated, causing SSL/TLS validation failures when connecting to Windows Update.
+- **TLS/certificate issues**: The VM's trusted root certificates are outdated, causing Secure Sockets Layer (SSL) or Transport Layer Security (TLS) validation failures when connecting to Windows Update.
 - **WSUS misconfiguration**: Group Policy is pointing the VM to a Windows Server Update Services (WSUS) server that's inaccessible or not configured. For Azure VMs, [Azure Update Manager](/azure/update-manager/overview) is recommended instead of WSUS.
+- **HTTP traffic blocked**: Windows downloads certificate trust lists (CTLs) over HTTP (port 80) from `ctldl.windowsupdate.com`. For more information, see [Certificates and trust in Windows](/windows-server/identity/ad-cs/certificate-trust). If outbound HTTP is blocked, the VM can't refresh its trusted root certificates. This can cause certificate validation failures, such as 0x80072F8F, when the VM connects to Windows Update.
 
 ## Resolution
 
@@ -84,6 +86,9 @@ foreach ($ep in $endpoints) {
         Write-Output "FAIL $ep ($($_.Exception.Message))"
     }
 }
+
+# Test HTTP (port 80) connectivity for certificate trust list downloads
+Test-NetConnection -ComputerName "ctldl.windowsupdate.com" -Port 80 | Select-Object ComputerName, RemotePort, TcpTestSucceeded
 ```
 
 #### [RDP session](#tab/rdp)
@@ -94,6 +99,7 @@ Open an elevated PowerShell session and run:
 Test-NetConnection -ComputerName "windowsupdate.microsoft.com" -Port 443
 Test-NetConnection -ComputerName "download.windowsupdate.com" -Port 443
 Test-NetConnection -ComputerName "dl.delivery.mp.microsoft.com" -Port 443
+Test-NetConnection -ComputerName "ctldl.windowsupdate.com" -Port 80
 ```
 
 ---
@@ -107,6 +113,7 @@ Review the NSG rules on the VM's network interface and subnet:
 1. In the [Azure portal](https://portal.azure.com), go to **Virtual machines** > your VM > **Networking** > **Network settings**.
 1. Review the **Outbound port rules** for both the NIC-level and subnet-level NSGs.
 1. Verify that outbound HTTPS (port 443) traffic to the internet or to the **WindowsUpdate** [service tag](/azure/virtual-network/service-tags-overview) is allowed.
+1. Verify that outbound HTTP (port 80) traffic to the same destinations is also allowed.
 
 If you use a firewall appliance or NVA, verify that it allows traffic to the following domains:
 
@@ -115,7 +122,10 @@ If you use a firewall appliance or NVA, verify that it allows traffic to the fol
 - `*.download.windowsupdate.com`
 - `*.dl.delivery.mp.microsoft.com`
 - `*.delivery.mp.microsoft.com`
+- `ctldl.windowsupdate.com` (certificate trust list downloads over HTTP)
 - `login.microsoftonline.com` (for authentication)
+
+Allow both HTTP (port 80) and HTTPS (port 443) for all of these domains in your NSG, UDR, and proxy rules.
 
 ### Step 3: Check and fix proxy settings
 
@@ -186,8 +196,7 @@ Restart-Service wuauserv
 
 ### Step 5: Fix TLS and certificate issues
 
-If you see error 0x80072F8F (SSL/TLS error), the issue might be caused by expired or missing root certificates, or disabled TLS versions.
-
+If you see error 0x80072F8F (SSL or TLS error), the issue might be caused by expired or missing root certificates, or disabled TLS versions. If certificates and TLS are configured correctly, also verify that outbound HTTP (port 80) isn't blocked. For more information, see [Step 2](#step-2-check-nsg-and-firewall-rules).
 #### Check the system clock
 
 An incorrect system clock causes certificate validation to fail:
@@ -231,10 +240,10 @@ Then retry Windows Update. If the update downloads and installs successfully, th
 
 If you can't resolve the issue by using the steps in this article, collect the following logs before you contact Azure support:
 
-- **WindowsUpdate.log:** On modern Windows versions, generate this log by running `Get-WindowsUpdateLog` in an elevated PowerShell session.
-- **Proxy configuration:** Run `netsh winhttp show proxy` and save the output.
-- **NSG rules:** Run `az network nsg rule list -g <resource-group> --nsg-name <nsg-name> -o table` and save the output.
-- **DNS resolution test:** Run `Resolve-DnsName windowsupdate.microsoft.com` and save the output.
+- **WindowsUpdate.log** -  On modern Windows versions, generate this log by running `Get-WindowsUpdateLog` in an elevated PowerShell session.
+- **Proxy configuration** - Run `netsh winhttp show proxy` and save the output.
+- **NSG rules** - Run `az network nsg rule list -g <resource-group> --nsg-name <nsg-name> -o table` and save the output.
+- **DNS resolution test** - Run `Resolve-DnsName windowsupdate.microsoft.com` and save the output.
 
 ## References
 
