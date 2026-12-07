@@ -168,6 +168,8 @@ items:
               href: ../calendars/free-busy/no-free-busy-information-retrieved.md
             - name: Collect a browser trace for free/busy lookups
               href: ../calendars/free-busy/collect-free-busy-browser-trace.md        
+            - name: Cross-tenant free/busy after access policy migration fails
+              href: ../calendars/free-busy/troubleshoot-cross-tenant-free-busy-access-policy.md
             - name: Cross-tenant free/busy Autodiscover call fails
               href: ../calendars/free-busy/cross-tenant-free-busy-discovery-call-failed.md      
             - name: Cross-tenant free/busy caller access denied
