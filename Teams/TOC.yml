@@ -312,6 +312,8 @@ items:
       href: ./teams-rooms-and-devices/resolve-sign-in-delays-dynamic-device-groups.md
     - name: Teams disabled for tenant error during sign-in on Teams Rooms for Android
       href: ./teams-rooms-and-devices/teams-disabled-tenant-error-sign-in-teams-rooms-android.md      
+    - name: Teams Panels apps don't appear or don't open
+      href: ./teams-rooms-and-devices/teams-panels-apps-do-not-appear-do-not-open.md
     - name: Teams Rooms app doesn't start automatically after updates
       href: ./teams-rooms-and-devices/teams-rooms-not-auto-start-after-windows-updates.md
     - name: Teams Rooms can't display PowerPoint Live content

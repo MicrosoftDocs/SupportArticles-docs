@@ -28,6 +28,8 @@ When you upload employee attribute data to Microsoft Viva Glint, you might recei
 The duplicate information can occur in any of the following scenarios:
 
 - **Column names use different casing**: Attribute names in Viva Glint are case-insensitive. Column names such as Department, department, and DEPARTMENT are considered duplicates, even if they appear as different entries in a file.
+  - > [!NOTE]
+    > Attribute names become case-sensitive in Viva Glint once a user onboards to Microsoft 365 Organizational Data Service. For more information, see [Consuming data from Microsoft 365 Organizational Data Service in Viva Glint](/viva/glint/setup/modis-data-consumption).
 - **Conflicts between flat and hierarchy attributes**: Attribute names must be unique across all attribute types. A flat attribute and a hierarchy attribute can't share the same name, even if the casing differs.
 - **System-generated (derived) attributes in the file**: Viva Glint generates attributes such as **Tenure** and **Age Grouping** automatically. When these attributes are included as columns in files, they create duplicate or conflicting attribute definitions.  
 
