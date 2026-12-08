@@ -6694,6 +6694,18 @@
         {
         "source_path": "private-link/troubleshoot-private-endpoint-connectivity.md",
         "redirect_url": "/troubleshoot/azure/private-link/troubleshoot-private-endpoint-connectivity-problems.md"
+            },
+        {
+        "source_path": "logic-apps/common-error-deploy-logic-apps-private-storage-account.md",
+        "redirect_url": "/troubleshoot/azure/logic-apps/troubleshoot-storage-private-endpoints"
+      },
+        {
+        "source_path": "logic-apps/troubleshoot-logic-app-standard-connectivity.md",
+        "redirect_url": "/troubleshoot/azure/logic-apps/troubleshoot-storage-private-endpoints"
+      },
+        {
+        "source_path": "logic-apps/troubleshoot-logic-apps-setup-connectivity.md",
+        "redirect_url": "/troubleshoot/azure/logic-apps/troubleshoot-storage-private-endpoints"
       }
   ]
 }

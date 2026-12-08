@@ -21,5 +21,7 @@ landingContent:
     linkLists:
       - linkListType: how-to-guide
         links:
-          - text:  Troubleshoot private storage errors in Azure Logic Apps
-            url: common-error-deploy-logic-apps-private-storage-account.md
+          - text:  Troubleshoot Logic App Standard connectivity to storage private endpoints
+            url: troubleshoot-storage-private-endpoints.md
+          - text:  Performance Troubleshooting & Optimization Guide
+            url: performance-troubleshooting-guide.md
