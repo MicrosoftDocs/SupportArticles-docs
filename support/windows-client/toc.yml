@@ -43,8 +43,6 @@ items:    # Please do not delete this line, it is required for the yaml format
           href: ../windows-server/active-directory/status-code-0x32-cannot-join-domain.md?context=/troubleshoot/windows-client/context/context
         - name: Status code 0x3a
           href: ../windows-server/active-directory/status-code-0x3a-server-not-perform-operation.md?context=/troubleshoot/windows-client/context/context
-        - name: "Status code 0x6ba: The RPC server is unavailable"
-          href: ../windows-server/active-directory/status-code-0x6ba-rpc-server-unavailable.md?context=/troubleshoot/windows-client/context/context
         - name: Status code 0x6bf or 0xc002001c
           href: ../windows-server/active-directory/status-code-0x6bf-0xc002001c.md?context=/troubleshoot/windows-client/context/context
         - name: Support boundaries for Active Directory over NAT
@@ -435,8 +433,10 @@ items:    # Please do not delete this line, it is required for the yaml format
           href: ./networking/tcp-ip-connectivity-issues-troubleshooting.md
         - name: TCP/IP port exhaustion troubleshooting
           href: ./networking/tcp-ip-port-exhaustion-troubleshooting.md
-        - name: Toubleshoot missing network connections icons
+        - name: Troubleshoot missing network connections icons
           href: ./networking/troubleshoot-missing-network-connections-icons.md
+        - name: Troubleshoot "RPC server is unavailable" (code 0x6BA, 0x800706BA, or Win32 1722)
+          href: ../windows-server/networking/troubleshoot-rpc-server-is-unavailable-1722-0x800706ba.md?context=/troubleshoot/windows-client/context/context
         - name: Unwanted wake-up events when you enable WOL
           href: ./networking/unwanted-wake-up-events.md
         - name: Winsock timeout errors on slow links with Proxy Server or ISA Server
