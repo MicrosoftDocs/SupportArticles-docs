@@ -16722,6 +16722,15 @@
       "redirect_url": "/dynamics365/supply-chain/procurement/set-up-vendor-accounts#fiscal-data-from-an-invoice-account"
     },
     {
+      "source_path": "support/windows-server/active-directory/status-code-0x6ba-rpc-server-unavailable.md",
+      "redirect_url": "/troubleshoot/windows-server/networking/troubleshoot-rpc-server-is-unavailable-1722-0x800706ba",
+      "redirect_document_id": false
+    },
+    {
+      "source_path": "support/windows-server/user-profiles-and-logon/not-log-on-error-rpc-server-unavailable.md",
+      "redirect_url": "/troubleshoot/windows-server/networking/troubleshoot-rpc-server-is-unavailable-1722-0x800706ba"
+    },
+    {
       "source_path": "support/dynamics-365/supply-chain/inventory/minimum-quantity-pick-qty-catch-weight-quantity-split-into-batches.md",
       "redirect_url": "/dynamics365/supply-chain/inventory/outbound-process#example-of-an-outbound-process-for-a-sales-order"
     },
@@ -16769,5 +16778,5 @@
       "source_path": "support/sql/ssms/uninstall-management-studio.md",
       "redirect_url": "/previous-versions/troubleshoot/sql/tools/uninstall-management-studio"
     }
-  ]
+   ]
 }

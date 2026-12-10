@@ -345,8 +345,6 @@ items:    # Please do not delete this line, it is required for the yaml format
           href: ./active-directory/status-code-0x216d-not-joined-domain.md
         - name: Status code 0x32 and you can't join a domain
           href: ./active-directory/status-code-0x32-cannot-join-domain.md
-        - name: "Status code 0x6BA: The RPC server is unavailable"
-          href: ./active-directory/status-code-0x6ba-rpc-server-unavailable.md
         - name: Support boundaries for Active Directory over NAT
           href: ./active-directory/support-for-active-directory-over-nat.md
         - name: "\"The account is not authorized to login from this station\" error"
@@ -1673,6 +1671,8 @@ items:    # Please do not delete this line, it is required for the yaml format
           href: ./networking/automatic-metric-for-ipv4-routes.md
         - name: The default dynamic port range for TCP/IP has changed
           href: ./networking/default-dynamic-port-range-tcpip-chang.md
+        - name: Troubleshoot "RPC server is unavailable" (code 0x6BA, 0x800706BA, or Win32 1722)
+          href: ./networking/troubleshoot-rpc-server-is-unavailable-1722-0x800706ba.md
         - name: Troubleshoot Web Application Proxy
           href: ./networking/troubleshoot-web-application-proxy.md
         - name: Use TRACERT to troubleshoot TCP/IP problems
@@ -2527,8 +2527,6 @@ items:    # Please do not delete this line, it is required for the yaml format
           href: ./user-profiles-and-logon/cannot-sign-in-dc-lsass-process-stop-responding.md
         - name: Error 1384 when you log on to a domain
           href: ./user-profiles-and-logon/security-content-accumated-many-security-ids.md
-        - name: "Error: The RPC server is unavailable"
-          href: ./user-profiles-and-logon/not-log-on-error-rpc-server-unavailable.md
         - name: Interactive logon isn't allowed
           href: ./user-profiles-and-logon/interactive-logon-isnt-allowed.md
         - name: Turn on automatic logon
