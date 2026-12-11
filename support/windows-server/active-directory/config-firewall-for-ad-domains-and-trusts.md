@@ -57,7 +57,7 @@ For more information about the dynamic port range change in Windows Server 2012 
 
 |Client Port(s)|Server Port|Service|
 |---|---|---|
-|49152-65535/UDP|123/UDP|W32Time|
+|123, 49152-65535/UDP|123/UDP|W32Time|
 |49152-65535/TCP|135/TCP|RPC Endpoint Mapper|
 |49152-65535/TCP|464/TCP/UDP|Kerberos password change|
 |49152-65535/TCP|49152-65535/TCP|RPC for LSA, SAM, NetLogon (*)|
