@@ -82,6 +82,8 @@ items:
       href: cloud-services/cmg-creation-unavailable-region.md
     - name: CMG maintenance task fails to update public IP resource
       href: cloud-services/public-ip-creation-error.md
+    - name: CVE-2026-142748 and CVE-2026-105519 remediation for CMG
+      href: cloud-services/cve-remediation-site-systems-cmg.md
 - name: Collections
   items:
     - name: Multiple instances of the Unknown computers collection

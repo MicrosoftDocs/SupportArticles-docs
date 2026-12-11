@@ -40,13 +40,13 @@ When you try to deploy an AKS cluster, you receive the following error message.
 
 You receive this error message for one of the following reasons:
 
-- The required resource provider isn't registered for your subscription.
-- The API version isn't supported for the resource type.
-- The location isn't supported for the resource type.
+- You didn't register the required resource provider for your subscription.
+- You used an API version that isn't supported for the resource type.
+- You selected a location that isn't supported for the resource type.
 
 ## Solution
 
-To resolve this issue, follow the instructions in [Resolve errors for resource provider registration](/azure/azure-resource-manager/troubleshooting/error-register-resource-provider?tabs=azure-portal#solution). Replace the existing namespace with the namespace that's shown in the error message. In the example in the Symptoms section, the namespace is `Microsoft.OperationsManagement`.
+To resolve this issue, follow the instructions in [Resolve errors for resource provider registration](/azure/azure-resource-manager/troubleshooting/error-register-resource-provider?tabs=azure-portal#solution). Replace the existing namespace with the namespace that's shown in the error message. In the preceding example, the namespace is `Microsoft.OperationsManagement`.
 
 ## References
 

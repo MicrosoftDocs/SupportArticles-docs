@@ -7,33 +7,36 @@ ms.reviewer:
   - v-shaywood
   - rkothaari
   - cdietric
-ms.date: 08/28/2025
+ms.date: 12/04/2026
 ms.custom: sap:Working with Solutions\Dependencies prevent a solution import
+ai-usage: ai-assisted
 ---
-# Missing dependencies error during solution import
+# Missing dependencies error during solution import in Power Apps
 
 _Applies to:_ &nbsp; Power Platform, Solutions
 
 ## Summary
 
-When you [import a solution](/powerapps/maker/data-platform/import-update-export-solutions) into a target environment in Microsoft Power Apps, you might encounter errors about missing dependencies. This article helps you identify the cause of missing dependency errors and provides workarounds to resolve them. It also includes best practices to help you prevent these errors in future solution imports.
+A missing dependencies error during solution import in Microsoft Power Apps occurs when the solution that you [import](/power-apps/maker/data-platform/import-update-export-solutions) requires components that are missing or outdated in the target environment. This article helps you identify the cause of the error and provides solutions, whether the missing component comes from a Dynamics 365 application, a managed solution, or unmanaged customizations. It also includes best practices to prevent missing dependency errors in future solution imports.
 
 > [!NOTE]
 > If the missing dependency error references Sales components or apps, such as `msdyn_SalesAgents`, `msdyn_DataQualityAgent`, or `msdyn_SalesOpportunityResearch`, see [Missing Sales dependencies during solution import](missing-sales-dependency-on-solution-import.md).
 
-## Symptoms of missing dependency issues
+## Symptoms of missing dependency errors when you import a solution
 
 When you try to import a solution in Power Apps, you receive an error message that resembles the following message:
 
 > Import failed due to missing dependencies.
 
-In this situation, you can't continue the solution import until you resolve the missing dependencies.
+In this situation, you can't continue the solution import until you resolve the missing dependencies. Power Apps also displays the **Missing dependencies** page, which lists each missing component and groups it by dependency type.
 
-## Cause of missing dependency errors
+## Cause of missing dependency errors during solution import
 
 Missing dependency errors occur when a solution references apps or components that exist in the source environment but not in the target environment. These components can include tables, columns, forms, or other solution elements.
 
-This issue can occur if applications are upgraded to their latest version (through Microsoft scheduled maintenance) in the source environment but not in the target environment.
+A solution can contain a component and still produce this error if that component depends on another component that isn't in the solution and isn't in the target environment. To resolve this situation, make sure the required component exists in the target environment, as described in the following workarounds.
+
+This issue can also occur if applications are upgraded to their latest version (through Microsoft scheduled maintenance) in the source environment but not in the target environment.
 
 ## Workaround 1: Resolve missing dependency errors
 
@@ -44,11 +47,26 @@ To work around this issue, follow these steps:
     - **Applications**
     - **Managed Solutions**
     - **Unmanaged Components**
-       >
-   > [!TIP]
-   > Another method to find dependencies of components is to open the solution file, expand it, and then open the *solution.xml* file. In this file, look for the `<MissingDependencies>` element that lists all missing dependencies.
+    - **Deprecated Applications**
+
+    > [!TIP]
+    > Another method to find dependencies of components is to open the solution file, expand it, and then open the *solution.xml* file. In this file, look for the `<MissingDependencies>` element that lists all missing dependencies. Each `<MissingDependency>` entry has a `<Required>` element for the missing component and a `<Dependent>` element for the component that needs it. Match each entry against the component that the error message names. The `type` attribute is a component type code, such as `62` for a site map, `300` for a canvas app, or `380` for an environment variable definition. For the full list of codes, see the **ComponentType** choices in the [Solution Component table reference](/power-apps/developer/data-platform/reference/entities/solutioncomponent#componenttype-choicesoptions). For an example of an entry, see [Error calculating dependencies for this component](an-error-calculating-dependencies.md).
 
 2. Expand each section of dependencies, and mitigate the issue based on the type of dependencies that are described in the following sections. After the missing dependencies are restored or updated, retry the import.
+
+> [!NOTE]
+> In the source environment, you can inspect how components depend on each other. For more information, see [View dependencies for a component in Power Apps](/power-apps/maker/data-platform/view-component-dependencies).
+
+The following table summarizes what each section of the **Missing dependencies** page means and how to resolve it.
+
+| Section on the **Missing dependencies** page | What it means | How to resolve it |
+|---|---|---|
+| **Applications** | The solution needs a Dynamics 365 application that is missing or outdated in the target environment. | Install or update the application, or select **Deploy Dependencies** for first-party applications. |
+| **Managed Solutions** | The solution needs another managed solution that isn't in the target environment. | Import the same version of that solution that's in the source environment. |
+| **Unmanaged Components** | The solution needs unmanaged customizations from the source environment's Active solution. | Add the components to the solution, or remove the dependency, and then export again. |
+| **Deprecated Applications** | The solution depends on an application that's no longer available. | Remove the dependency before you import. |
+
+The following sections describe each resolution in detail.
 
 ### Missing dependencies coming from a Dynamics 365 application
 
@@ -74,11 +92,13 @@ To work around this issue, use one of the following methods:
 
 ### Missing dependencies coming from a first-party Dynamics 365 application
 
-A solution might depend only on components from first-party Dynamics 365 applications that are missing or outdated in the target environment. In this situation, the system might be able to automatically update or install these components, and no manual action is required from the user. The **Missing dependencies** page displays the **Deploy Dependencies** option. If you select this option, and then select the **Import** button, the system first installs or updates the required dependencies, and then imports the solution. If the update or installation of a dependent application fails, the solution import also fails. You can track the status of these updates or installations on the solution history page.
+A solution might depend only on components from first-party Dynamics 365 applications that are missing or outdated in the target environment. In this situation, the system might be able to automatically update or install these components, and no manual action is required from the user.
+
+The **Missing dependencies** page displays the **Deploy Dependencies** option. If you select this option, and then select the **Import** button, the system first installs or updates the required dependencies, and then imports the solution. If the update or installation of a dependent application fails, the solution import also fails. You can track the status of these updates or installations on the solution history page.
 
 :::image type="content" source="media/missing-dependency-on-solution-import/missing-dependencies-first-party-application.png" alt-text="The Applications section of the Missing dependencies page showing a first-party application that can be auto installed or updated from the system." lightbox="media/missing-dependency-on-solution-import/missing-dependencies-first-party-application.png":::
 
-### Missing dependencies coming from another managed solution
+### Missing dependencies from another managed solution
 
 This issue occurs when the solution relies on components from another managed solution that's missing in the target environment. You can find these dependencies in the **Managed Solutions** section of the **Missing dependencies** page. Expand the section to see additional details.
 
@@ -86,13 +106,18 @@ This issue occurs when the solution relies on components from another managed so
 
 To work around this issue, import the same version of the solution that's installed in the source environment into the target environment.
 
-### Missing dependencies on the "Active" solutions
+### Missing dependencies on unmanaged components in the Active solution
 
-This issue occurs when the solution relies on unmanaged customizations from the source environment that are missing in the target environment. You can find these dependencies in the **Unmanaged Components** section of the **Missing dependencies** page. Expanding the section provides additional details.
+This issue occurs when the solution relies on unmanaged customizations from the source environment that aren't included in the solution and are missing in the target environment. The **Active** solution represents the unmanaged layer of an environment, where unmanaged customizations reside. For more information, see [Solution layers](/power-platform/alm/solution-layers-alm).
+
+You can find these dependencies in the **Unmanaged Components** section of the **Missing dependencies** page. Expanding the section provides additional details.
 
 :::image type="content" source="media/missing-dependency-on-solution-import/missing-dependencies-unmanaged-components.png" alt-text="The Unmanaged Components section of the Missing dependencies page shows solutions that rely on unmanaged components." lightbox="media/missing-dependency-on-solution-import/missing-dependencies-unmanaged-components.png":::
 
-To work around this issue, return to the source environment, include the missing components, export the solution again, and then import it into the target environment.
+To work around this issue, use one of the following methods:
+
+- Return to the source environment, add the missing components to the solution, export the solution again, and then import it into the target environment.
+- If the target environment doesn't need the missing component, remove the dependency on it in the source environment, export the solution again, and then import it into the target environment.
 
 ## Workaround 2: Best practices to prevent missing dependency errors
 
@@ -136,6 +161,13 @@ To minimize version-related dependency errors, follow these best practices:
 
 - Keep all environments (such as development, test, and production) aligned to the same Dataverse and app versions.
 - Install standard first-party solutions in every target environment before you import a dependent solution.
+
+## What to do if the error persists after you resolve the dependencies
+
+If the import still fails after you apply the workarounds, try the following steps:
+
+1. Confirm that the source and target environments run the same Dataverse and application versions. For more information, see [Environment version mismatch warning during solution import](version-mismatch-on-solution-import.md).
+1. Export the solution again from the source environment after you add all the required components, and then retry the import.
 
 ## Related content
 

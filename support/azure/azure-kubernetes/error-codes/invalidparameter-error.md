@@ -20,11 +20,11 @@ This article helps you identify and resolve the `InvalidParameter` error that oc
 
 ## Prerequisites
 
-Ensure you have [Azure CLI](/cli/azure/install-azure-cli) installed and configured (version 2.53.0 or a later version). If Azure CLI is already installed, you can find the version number by running `az --version`.
+Ensure you have [Azure CLI](/cli/azure/install-azure-cli) installed and configured (version 2.53.0 or a later version). If Azure CLI is already installed, run `az --version` to check the version number.
 
 ## Symptoms
 
-When you create an AKS cluster, the provided configurations are usually validated before the cluster is created. However, on rare occasions, a parameter passes validation before the AKS cluster is created but causes errors when the resources for the cluster are created. Errors that are related to invalid parameters might resemble the following examples:
+When you create an AKS cluster, the portal usually validates the configurations before it creates the cluster. However, on rare occasions, a parameter passes validation before the AKS cluster is created but causes errors when the portal creates the resources for the cluster. Errors that are related to invalid parameters might resemble the following examples:
 
 - **Scenario - The selected VM size isn't available**
 
@@ -67,7 +67,7 @@ This issue occurs because one of the following conditions is true:
 - An Azure CLI parameter is invalid.
 - The value of parameter name is unavailable or reserved by Azure.
 
-There might also be other reasons that your cluster creation attempt failed.
+Other reasons might also cause your cluster creation attempt to fail.
 
 ## Solution
 
@@ -77,9 +77,9 @@ In the following table, follow the link for the appropriate troubleshooting step
 | -------------------- | -------------- |
 | Check whether the SKU is available | [Resolve errors for SKU not available](/azure/azure-resource-manager/troubleshooting/error-sku-not-available) |
 | Verify that the service principal is valid | [Service principals together with AKS](/azure/aks/kubernetes-service-principal) |
-| Verify that any commands that were used to create the cluster are valid | [az aks](/cli/azure/aks#az-aks-create) (Azure CLI reference) |
-| Verify that any custom network resources that were used to create the cluster are valid | [Configure Azure CNI networking in AKS](/azure/aks/configure-azure-cni) and [Customize cluster egress with a user-defined route](/azure/aks/egress-outboundtype) |
-| Avoid using unavailable or Azure-reserved values for names | [Refer to the error messages provided](#symptoms)
+| Verify that any commands that you used to create the cluster are valid | [az aks](/cli/azure/aks#az-aks-create) (Azure CLI reference) |
+| Verify that any custom network resources that you used to create the cluster are valid | [Configure Azure CNI networking in AKS](/azure/aks/configure-azure-cni) and [Customize cluster egress with a user-defined route](/azure/aks/egress-outboundtype) |
+| Avoid using unavailable or Azure-reserved values for names | [Refer to the error messages provided](#symptoms) |
 
 ## References
 

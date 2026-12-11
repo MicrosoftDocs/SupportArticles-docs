@@ -54,11 +54,11 @@ When you try to delete an AKS cluster, you receive one of the following error me
 
 ## Cause
 
-The AKS cluster is associated with a subnet, network security group (NSG), or specific public IP address that's currently being used. This association prevents you from deleting the cluster.
+The AKS cluster is associated with a subnet, network security group (NSG), or specific public IP address that's currently in use. This association prevents you from deleting the cluster.
 
 ## Solution
 
 - Remove all public IP addresses that are associated with Azure Load Balancer and the resource that's used by the subnet. For more information, see [View, modify settings for, or delete a public IP address](/azure/virtual-network/ip-services/virtual-network-public-ip-address#view-modify-settings-for-or-delete-a-public-ip-address).
 - In the load balancer, remove the rules for **Load Balance rules**, **Health probes**, and **Backend pools**.
 - For the NSG and subnet, remove all associated rules. For more information, see [Associate or dissociate a network security group to or from a subnet or network interface](/azure/virtual-network/manage-network-security-group#associate-or-dissociate-a-network-security-group-to-or-from-a-subnet-or-network-interface).
-- If you're using an Azure App Service plan with a subnet connected to the AKS cluster's virtual network (VNET), you have to remove the associated App Service plan and its internal resources (such as Azure Functions and Azure SQL databases) and then retry deleting the AKS cluster.
+- If you're using an Azure App Service plan with a subnet connected to the AKS cluster's virtual network (VNET), you need to remove the associated App Service plan and its internal resources (such as Azure Functions and Azure SQL databases) and then retry deleting the AKS cluster.
