@@ -7,5 +7,7 @@ items:
   items:
     - name: Troubleshoot Storage Private Endpoints
       href: troubleshoot-storage-private-endpoints.md
+    - name: Troubleshoot connector configuration and permission failures in Azure Logic Apps
+      href: troubleshoot-connector-configuration-permission-failures.md
     - name: Performance Troubleshooting Guide
       href: performance-troubleshooting-guide.md
