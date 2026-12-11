@@ -79,7 +79,7 @@ For more information, see the [AKS validation rules for upgrade](/azure/aks/use-
         --no-wait
     ```
 
-## Solution 2: Make sure that the node pool version isn't greater than the control plane version
+## Solution 2: Ensure the node pool version isn't greater than the control plane version
 
 1. [Get the control plane version](/azure/aks/tutorial-kubernetes-upgrade-cluster#get-available-cluster-versions) by running the [az aks get-upgrades](/cli/azure/aks#az-aks-get-upgrades) command in Azure CLI.
 

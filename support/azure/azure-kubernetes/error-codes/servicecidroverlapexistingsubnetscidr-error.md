@@ -1,27 +1,27 @@
 ---
-title: Troubleshoot ServiceCidrOverlapExistingSubnetsCidr Error Code
-description: Learn how to resolve the ServiceCidrOverlapExistingSubnetsCidr error that occurs when you try to upgrade an Azure Kubernetes Service (AKS) cluster.
-ms.date: 09/25/2026
+title: Troubleshoot ServiceCidrOverlapExistingSubnetsCidr error code during an AKS cluster upgrade
+description: Learn how to resolve the ServiceCidrOverlapExistingSubnetsCidr error when upgrading an AKS cluster. Follow these steps to fix the CIDR overlap.
+ms.date: 12/09/2026
 ms.topic: troubleshooting
 manager: dcscontentpm
 author: kaushika-msft
 ms.author: kaushika
-ms.reviewer: cssakscic, v-leedennis, andraciobanu, jotavar
+ms.reviewer: cssakscic, v-leedennis, andraciobanu, jotavar, kaushika
 ms.service: azure-kubernetes-service
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
 #Customer intent: As an Azure Kubernetes Services (AKS) user, I want to troubleshoot a ServiceCidrOverlapExistingSubnetsCidr error so that I can upgrade the cluster successfully.
 ai-usage: ai-assisted
 ---
 
-# Troubleshoot the ServiceCidrOverlapExistingSubnetsCidr error during an AKS cluster upgrade
+# Troubleshoot the "ServiceCidrOverlapExistingSubnetsCidr" error during an Azure Kubernetes Service cluster upgrade
 
 ## Summary
 
-This article discusses how to identify and resolve the "ServiceCidrOverlapExistingSubnetsCidr" error that might occur when you try to [upgrade a Microsoft Azure Kubernetes Service (AKS) cluster](/azure/aks/upgrade-aks-cluster). Use these solutions to fix the service CIDR and subnet overlap so that your cluster upgrade can finish.
+This article explains how to resolve the "ServiceCidrOverlapExistingSubnetsCidr" error that can occur when you [upgrade an Azure Kubernetes Service (AKS) cluster](/azure/aks/upgrade-aks-cluster). Use these solutions to fix the service Classless Inter-Domain Routing (CIDR) and subnet overlap so that your upgrade can finish.
 
 ## Symptoms
 
-An AKS cluster upgrade operation fails and displays the following error message:
+An AKS cluster upgrade operation fails and displays the following error message.
 
 > (ServiceCidrOverlapExistingSubnetsCidr) The specified service CIDR \<service-cidr-1> is conflicted with an existing subnet CIDR \<subnet-cidr-2>  
 > Code: ServiceCidrOverlapExistingSubnetsCidr  
@@ -80,7 +80,7 @@ Follow these steps to remove the overlapping subnet:
 Follow these steps to adjust the overlapping subnet address range:
 
 1. Change the subnet's address range. To change the address range, follow the steps in [Change subnet settings](/azure/virtual-network/virtual-network-manage-subnet#change-subnet-settings).
-2. Retry the AKS cluster upgrade operation.
+1. Retry the AKS cluster upgrade operation.
 
 ## Solution 3: Redeploy the cluster with a different service CIDR
 
