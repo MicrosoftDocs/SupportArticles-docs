@@ -40,7 +40,7 @@ To troubleshoot a faulty VM with a nested virtualization environment, we strongl
 
     - Size: Select a series that supports nested virtualization. For example: [Dv3](/azure/virtual-machines/dv3-dsv3-series) or [Dv4](/azure/virtual-machines/dv4-dsv4-series).
 
-    - Same location as the faulty VM.
+    - Select same location and availability zone as the faulty VM.
 
     - Image: Choose either a Generation 2 image or a Generation 1 image.
 
