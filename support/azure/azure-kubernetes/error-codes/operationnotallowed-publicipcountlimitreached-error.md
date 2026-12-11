@@ -54,25 +54,25 @@ Or, you receive the following error message.
 
 ## Cause
 
-You've exhausted the quota for a resource in an SKU's region.
+You exhausted the quota for a resource in an SKU's region.
 
 ## Solution 1: Request a quota increase for your SKU
 
-Typically, these error messages provide a link to create a support ticket to increase the quota for that SKU. In most cases, these requests are approved automatically, and the increased quota will be available in a short time.
+Typically, these error messages provide a link to create a support ticket to increase the quota for that SKU. In most cases, Azure automatically approves these requests, and the increased quota becomes available shortly.
 
 If you don't have the link to request a quota increase, make the request in the [Azure portal](https://portal.azure.com) as follows:
 
 1. In the [Azure portal](https://portal.azure.com), search for and select **Quotas**.
 1. Select **Microsoft.Compute** to view the list of quota records.
 1. Use the **Location** list to filter for records from only your region.
-1. In the specific record that's out-of-quota, select the pencil icon at the end of the record row.
+1. In the specific record that's out of quota, select the pencil icon at the end of the record row.
 1. In the **Request quota increase** pane, complete the **New limit** field, and then select **Submit**.
 
-After your quota increase request is approved, you can retry the cluster creation operation.
+After Azure approves your quota increase request, retry the cluster creation operation.
 
 ## Solution 2: Reprovision the cluster in another region or SKU
 
-Alternatively, you can reprovision the cluster in a different region or SKU that has enough capacity for your cluster.
+Alternatively, reprovision the cluster in a different region or SKU that has enough capacity for your cluster.
 
 ## References
 

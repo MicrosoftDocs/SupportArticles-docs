@@ -1,7 +1,7 @@
 ---
 title: Schedule and Automate Backups of SQL Server Express Databases
 description: Learn how to use the sp_BackupDatabases stored procedure, sqlcmd utility, and Windows Task Scheduler to automate scheduled backups of SQL Server Express databases.
-ms.date: 09/01/2026
+ms.date: 12/11/2026
 ms.custom: sap:Database Backup and Restore
 ms.topic: how-to
 ms.reviewer: jopilov
@@ -9,7 +9,7 @@ ai-usage: ai-assisted
 ---
 # Schedule and automate backups of SQL Server Express databases
 
-_Original product version:_ &nbsp; SQL Server  
+_Original product version:_ &nbsp; SQL Server
 _Original KB number:_ &nbsp; 2019698
 
 ## Summary
@@ -40,11 +40,119 @@ Before you begin, make sure that you have:
 - A local folder or drive with enough free space to hold the backup files. The examples use `D:\SQLBackups`.
 - Permission to create scheduled tasks on the computer that runs SQL Server Express.
 
-## Step 1: Create the sp_BackupDatabases stored procedure
+## Step 1: Install the sqlcmd utility if needed
+
+The `sqlcmd` utility lets you run Transact-SQL statements, system stored procedures, and script files from the command line.
+
+First, run `sqlcmd -?` from a command prompt to check whether the utility is already installed and available. If the command displays help information, skip installation and continue to [Step 2: Create the sp_BackupDatabases stored procedure](#step-2-create-the-sp_backupdatabases-stored-procedure).
+
+If the command isn't recognized, check whether `sqlcmd` is installed but its folder isn't in the `Path` environment variable. If it's installed, either add that folder to `Path` or specify the full path to the utility in the commands and batch file in this article. If it isn't installed, see [Download and install the sqlcmd utility](/sql/tools/sqlcmd/sqlcmd-download-install), and then run `sqlcmd -?` again to confirm that it's available.
+
+## Step 2: Create the sp_BackupDatabases stored procedure
 
 `sp_BackupDatabases` is a Microsoft-provided stored procedure that runs the appropriate `BACKUP` command against one database or every online database on the instance. You create it one time in the `master` database.
 
-Download the script from [SQL_Express_Backups.sql](https://raw.githubusercontent.com/microsoft/mssql-support/master/sample-scripts/backup_restore/SQL_Express_Backups.sql) and save it locally, for example as *C:\Temp\SQL_Express_Backups.sql*. Then create the stored procedure by using either SSMS or `sqlcmd`.
+Copy the following script and save it locally as *SQL_Express_Backups.sql*, for example at *C:\Temp\SQL_Express_Backups.sql*. Then use either SSMS or `sqlcmd`, as described in the following sections, to run the script and create the stored procedure.
+
+```sql
+USE [master]
+GO
+/****** Object:  StoredProcedure [dbo].[sp_BackupDatabases] ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author: Microsoft
+-- Create date: 2010-02-06
+-- Description: Backup Databases for SQLExpress
+-- Parameter1: databaseName
+-- Parameter2: backupType F=full, D=differential, L=log
+-- Parameter3: backup file location
+-- =============================================
+CREATE PROCEDURE [dbo].[sp_BackupDatabases]
+            @databaseName sysname = null,
+            @backupType CHAR(1),
+            @backupLocation nvarchar(200)
+AS
+       SET NOCOUNT ON;
+            DECLARE @DBs TABLE
+            (
+                  ID int IDENTITY PRIMARY KEY,
+                  DBNAME nvarchar(500)
+            )
+             -- Pick out only databases which are online in case ALL databases are chosen to be backed up
+             -- If specific database is chosen to be backed up only pick that out from @DBs
+            INSERT INTO @DBs (DBNAME)
+            SELECT Name FROM master.sys.databases
+            where state=0
+            AND name= ISNULL(@databaseName ,name)
+            ORDER BY Name
+            -- Filter out databases which do not need to backed up
+            IF @backupType='F'
+                  BEGIN
+                  DELETE @DBs where DBNAME IN ('tempdb','Northwind','pubs','AdventureWorks')
+                  END
+            ELSE IF @backupType='D'
+                  BEGIN
+                  DELETE @DBs where DBNAME IN ('tempdb','Northwind','pubs','master','AdventureWorks')
+                  END
+            ELSE IF @backupType='L'
+                  BEGIN
+                  DELETE @DBs where DBNAME IN ('tempdb','Northwind','pubs','master','AdventureWorks')
+                  END
+            ELSE
+                  BEGIN
+                  RETURN
+                  END
+            -- Declare variables
+            DECLARE @BackupName nvarchar(100)
+            DECLARE @BackupFile nvarchar(300)
+            DECLARE @DBNAME nvarchar(300)
+            DECLARE @sqlCommand NVARCHAR(1000)
+            DECLARE @dateTime NVARCHAR(20)
+            DECLARE @Loop int
+            -- Loop through the databases one by one
+            SELECT @Loop = min(ID) FROM @DBs
+      WHILE @Loop IS NOT NULL
+      BEGIN
+-- Database Names have to be in [dbname] format since some have - or _ in their name
+      SET @DBNAME = '['+(SELECT DBNAME FROM @DBs WHERE ID = @Loop)+']'
+-- Set the current date and time n yyyyhhmmss format
+      SET @dateTime = REPLACE(CONVERT(VARCHAR, GETDATE(),101),'/','') + '_' +  REPLACE(CONVERT(VARCHAR, GETDATE(),108),':','')
+-- Create backup filename in path\filename.extension format for full,diff and log backups
+      IF @backupType = 'F'
+            SET @BackupFile = @backupLocation+REPLACE(REPLACE(@DBNAME, '[',''),']','')+ '_FULL_'+ @dateTime+ '.BAK'
+      ELSE IF @backupType = 'D'
+            SET @BackupFile = @backupLocation+REPLACE(REPLACE(@DBNAME, '[',''),']','')+ '_DIFF_'+ @dateTime+ '.BAK'
+      ELSE IF @backupType = 'L'
+            SET @BackupFile = @backupLocation+REPLACE(REPLACE(@DBNAME, '[',''),']','')+ '_LOG_'+ @dateTime+ '.TRN'
+-- Provide the backup a name for storing in the media
+      IF @backupType = 'F'
+            SET @BackupName = REPLACE(REPLACE(@DBNAME,'[',''),']','') +' full backup for '+ @dateTime
+      IF @backupType = 'D'
+            SET @BackupName = REPLACE(REPLACE(@DBNAME,'[',''),']','') +' differential backup for '+ @dateTime
+      IF @backupType = 'L'
+            SET @BackupName = REPLACE(REPLACE(@DBNAME,'[',''),']','') +' log backup for '+ @dateTime
+-- Generate the dynamic SQL command to be executed
+       IF @backupType = 'F'
+                  BEGIN
+               SET @sqlCommand = 'BACKUP DATABASE ' +@DBNAME+  ' TO DISK = '''+@BackupFile+ ''' WITH INIT, NAME= ''' +@BackupName+''', NOSKIP, NOFORMAT'
+                  END
+       IF @backupType = 'D'
+                  BEGIN
+               SET @sqlCommand = 'BACKUP DATABASE ' +@DBNAME+  ' TO DISK = '''+@BackupFile+ ''' WITH DIFFERENTIAL, INIT, NAME= ''' +@BackupName+''', NOSKIP, NOFORMAT'
+                  END
+       IF @backupType = 'L'
+                  BEGIN
+               SET @sqlCommand = 'BACKUP LOG ' +@DBNAME+  ' TO DISK = '''+@BackupFile+ ''' WITH INIT, NAME= ''' +@BackupName+''', NOSKIP, NOFORMAT'
+                  END
+-- Execute the generated SQL command
+       EXEC(@sqlCommand)
+-- Goto the next database
+SELECT @Loop = min(ID) FROM @DBs where ID>@Loop
+END
+```
 
 ### Create the stored procedure by using SSMS
 
@@ -75,24 +183,16 @@ WHERE name = 'sp_BackupDatabases';
 
 The stored procedure accepts the following parameters:
 
-| Parameter | Required | Description |
-|---|---|---|
-| **`@backupLocation`** | Yes | The folder that receives the backup files, for example `D:\SQLBackups\`. The folder must already exist. |
-| **`@backupType`** | Yes | The backup type: `F` for full, `D` for differential, or `L` for transaction log. |
-| **`@databaseName`** | No | The database to back up. If you omit this parameter, the stored procedure backs up every online database on the instance except the databases that the script excludes. |
+| Parameter                     | Required | Description                                                                                                                                                             |
+| ----------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`@backupLocation`** | Yes      | The folder that receives the backup files, for example `D:\SQLBackups\`. The folder must already exist.                                                               |
+| **`@backupType`**     | Yes      | The backup type: `F` for full, `D` for differential, or `L` for transaction log.                                                                                  |
+| **`@databaseName`**   | No       | The database to back up. If you omit this parameter, the stored procedure backs up every online database on the instance except the databases that the script excludes. |
 
 The stored procedure never backs up `tempdb`. It also skips the sample databases `Northwind`, `pubs`, and `AdventureWorks` for every backup type, and it skips `master` for differential and log backups because those backup types aren't supported for the `master` database.
 
 > [!IMPORTANT]
 > The excluded database names are hardcoded in the script. If you have a database that uses one of those names, the stored procedure skips it without reporting an error. To back up such a database, edit the `DELETE @DBs WHERE DBNAME IN (...)` lists in the script before you create the stored procedure.
-
-## Step 2: Install the sqlcmd utility
-
-The `sqlcmd` utility lets you run Transact-SQL statements, system stored procedures, and script files from the command line. It's installed with SSMS, and it's also available as a standalone download for computers that don't have SSMS. To install it, see [Download and install the sqlcmd utility](/sql/tools/sqlcmd/sqlcmd-download-install).
-
-To confirm that `sqlcmd` is installed and available, run `sqlcmd -?` from a command prompt.
-
-The folder that contains the `sqlcmd` executable is usually added to the `Path` environment variable when you install SQL Server or the standalone tools. If `sqlcmd -?` reports that the command isn't recognized, either add the folder to the `Path` variable or specify the full path to the utility in your batch file.
 
 ## Step 3: Create the Sqlbackup.bat batch file
 
@@ -149,7 +249,6 @@ Follow these steps to run *Sqlbackup.bat* on a schedule:
 1. On the computer that is running SQL Server Express, select **Start** and type **Task Scheduler** in the text box.
 
    :::image type="content" source="media/schedule-automate-backup-database/task-scheduler.png" alt-text="Screenshot of Windows search results showing the Task Scheduler desktop app listed under Best match." border="false":::
-
 1. Under **Best match**, select **Task Scheduler** to launch it.
 1. In **Task Scheduler**, right-click **Task Scheduler (Local)** and select **Create Basic Task**.
 1. Enter a name for the new task (for example, **SQLBackup**), and then select **Next**.
@@ -160,13 +259,12 @@ Follow these steps to run *Sqlbackup.bat* on a schedule:
 1. Select the **Open the Properties dialog for this task when I click Finish** checkbox, and then select **Finish**.
 1. On the **General** tab, review the **Security options** and confirm the following for the account listed under **When running the task, use the following user account**:
 
-   - The account has at least Read and Execute permissions to run the `sqlcmd` utility.
-   - If the batch file uses Windows Authentication, the account has permission to back up the SQL Server databases.
-   - If the batch file uses SQL Server Authentication, the SQL Server login in the batch file has permission to back up the databases.
-
+    - The account has at least Read and Execute permissions to run the `sqlcmd` utility.
+    - If the batch file uses Windows Authentication, the account has permission to back up the SQL Server databases.
+    - If the batch file uses SQL Server Authentication, the SQL Server login in the batch file has permission to back up the databases.
 1. Adjust the remaining settings to match your requirements, and then select **OK**.
 
-> [!TIP]
+> [!NOTE]
 > As a test, run *Sqlbackup.bat* from a command prompt that you started with the same user account that owns the task. This step confirms that the account has the permissions it needs before the schedule runs.
 
 For more information about the scheduling options, see [Task Scheduler](/windows/win32/taskschd/task-scheduler-start-page).

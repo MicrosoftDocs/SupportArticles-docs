@@ -82,7 +82,7 @@ When you create, scale, upgrade, or update a node pool, the operation fails with
 
 ### Cause 3
 
-This issue occurs when you move the virtual network that was associated with the AKS cluster during cluster creation to another resource group or subscription. AKS and the underlying Azure Virtual Machine Scale Set continue to reference the original virtual network resource ID. As a result, node pool operations that require Virtual Machine Scale Set updates fail because the virtual network can no longer be found at its original resource path.
+This issue occurs when you move the virtual network that was associated with the AKS cluster during cluster creation to another resource group or subscription. AKS and the underlying Azure Virtual Machine Scale Set continue to reference the original virtual network resource ID. As a result, node pool operations that require Azure Virtual Machine Scale Set updates fail because the virtual network can no longer be found at its original resource path.
 
 Moving the virtual network of an AKS cluster isn't supported. As documented in [Move operation support for networking resources](/azure/azure-resource-manager/management/move-limitations/networking-move-limitations), if you move the virtual network for an AKS cluster, the AKS cluster stops working.
 
