@@ -61,6 +61,10 @@ items:   # Please do not delete this line, it is required for the yaml format
           href: provisioning-errors.md
         - name: Troubleshoot Windows 365 Enterprise Cloud PC grace period issues
           href: troubleshoot-windows-365-enterprise-cloud-pcs-grace-period-issue.md
+    - name: Service connector
+      items:
+        - name: Troubleshoot Windows 365 service connector issues
+          href: troubleshoot-windows-365-service-connector.md
     - name: Session connectivity
       items:
         - name: Troubleshoot Cloud PC connection errors

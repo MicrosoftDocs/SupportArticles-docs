@@ -25,3 +25,5 @@ landingContent:
             url: ./known-issues-enterprise.md
           - text: Connection errors
             url: ./connection-errors.md
+          - text: Windows 365 service connector issues
+            url: ./troubleshoot-windows-365-service-connector.md
