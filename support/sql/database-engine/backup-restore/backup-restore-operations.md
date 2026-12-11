@@ -1,9 +1,9 @@
 ---
-title: SQL Server backup and restore operation issues
-description: This article troubleshoots SQL Server backup and restore operation issues, like the operation taking a long time, issues between different SQL Server versions.
-ms.date: 05/21/2026
+title: Troubleshoot SQL Server Backup and Restore Operation Issues
+description: Learn how to resolve SQL Server backup and restore operation issues, like slow operations, version errors, and permission failures.
+ms.date: 12/11/2026
 ms.custom: sap:Database Backup and Restore
-ms.reviewer: ramakoni, v-shaywood
+ms.reviewer: jopilov
 editor: v-jesits
 ---
 # Troubleshoot SQL Server backup and restore operations
@@ -37,7 +37,7 @@ Backup and restore operations are I/O intensive. Backup and restore throughput d
 
 ### Investigate slow backup or restore performance
 
-1. Check whether you're hitting any of the known issues in the following table, and consider applying the relevant fixes or best practices.
+1. Check whether you're encountering any of the known issues in the following table, and consider applying the relevant fixes or best practices.
 
     |Knowledge Base link|Explanation and recommended actions|
     |---|---|
@@ -45,11 +45,11 @@ Backup and restore operations are I/O intensive. Backup and restore throughput d
     | [Configure antivirus software to work with SQL Server](../security/antivirus-and-sql-server.md)|Antivirus software might hold locks on `.bak` files, which can affect the performance of backup and restore operations. Follow the guidance in this article to exclude backup files from virus scans.|
     |A backup or restore operation to a network location is slow|Isolate the issue to the network by copying a similarly sized file to the network location from the server that runs SQL Server, and check the performance.|
 
-2. Check the SQL Server error log and Windows event log for error messages that point to the cause of the problem.
+1. Check the SQL Server error log and Windows event log for error messages that point to the cause of the problem.
 
-3. If you use third-party software or database maintenance plans to do simultaneous backups, consider changing the schedules to minimize contention on the drive that the backups are written to.
+1. If you use third-party software or database maintenance plans to do simultaneous backups, consider changing the schedules to minimize contention on the drive that the backups are written to.
 
-4. Work with your Windows administrator to check for firmware updates for your hardware.  
+1. Work with your Windows administrator to check for firmware updates for your hardware.  
 
 ## Errors when restoring backups to earlier SQL Server versions
 
@@ -155,11 +155,11 @@ Check the current permissions of the SQL Server service account on a folder by g
 
 ## Third-party backup or restore operations fail
 
-SQL Server provides a Virtual Backup Device Interface (VDI). This API lets independent software vendors integrate SQL Server into their products to support backup and restore operations. These APIs are engineered to provide reliability and performance, and to support the full range of SQL Server backup and restore functionality, including snapshot and hot backup capabilities.
+SQL Server provides a Virtual Backup Device Interface (VDI). By using this API, independent software vendors can integrate SQL Server into their products to support backup and restore operations. These APIs provide reliability and performance. They support the full range of SQL Server backup and restore functionality, including snapshot and hot backup capabilities.
 
 ### Common troubleshooting steps
 
-- In all supported versions of SQL Server, a login named `NT SERVICE\SQLWriter` is created and provisioned during setup. Check that this login exists in SQL Server and is part of the **sysadmin** server role on the instance that's being backed up. Also, check that the SQL Server VSS Writer service is started and that its startup account is set to **Local System**.
+- In all supported versions of SQL Server, setup creates and provisions a login named `NT SERVICE\SQLWriter`. Check that this login exists in SQL Server and is part of the **sysadmin** server role on the instance that you're backing up. Also, check that the SQL Server VSS Writer service is started and that its startup account is set to **Local System**.
 
 - Check that `SqlServerWriter` is listed when you run the `VSSADMIN LIST WRITERS` command at an elevated command prompt on the server that runs SQL Server. The writer must be present and in the **Stable** state for VSS backups to finish successfully.
 
@@ -199,7 +199,21 @@ To fix the problem, see [Move a TDE protected database to another SQL Server](/s
 
 #### How can I check the status of a backup operation?
 
-   Use the [estimate_backup_restore](https://github.com/microsoft/mssql-support/blob/master/sample-scripts/backup_restore/estimate_backup_restore.sql) script to estimate backup times.
+   Use the following sample script to estimate backup times:
+
+   ```sql
+   SELECT r.session_id AS [Session_Id] ,r.command AS [command] ,
+     CONVERT(NUMERIC(6, 2), r.percent_complete) AS [% Complete] ,
+     GETDATE() AS [Current Time] ,
+     CONVERT(VARCHAR(20), DATEADD(ms, r.estimated_completion_time, GetDate()), 20) AS [Estimated Completion Time] ,
+     CONVERT(NUMERIC(32, 2), r.total_elapsed_time / 1000.0 / 60.0) AS [Elapsed Min] ,
+     CONVERT(NUMERIC(32, 2), r.estimated_completion_time / 1000.0 / 60.0) AS [Estimated Min] ,
+     CONVERT(NUMERIC(32, 2), r.estimated_completion_time / 1000.0 / 60.0 / 60.0) AS [Estimated Hours] ,
+     CONVERT(VARCHAR(1000), ( SELECT SUBSTRING(TEXT, r.statement_start_offset / 2, 
+     CASE WHEN r.statement_end_offset = - 1 THEN 1000 
+     ELSE (r.statement_end_offset - r.statement_start_offset) / 2 END) 'Statement text' FROM sys.dm_exec_sql_text(sql_handle) ))
+   FROM sys.dm_exec_requests r WHERE command like 'RESTORE%'or command like 'BACKUP%'
+   ```
 
 #### What should I do if SQL Server fails over in the middle of a backup?
 
@@ -243,9 +257,9 @@ To fix the problem, see [Move a TDE protected database to another SQL Server](/s
 - If you see intermittent backup failures, check whether the latest update for your SQL Server version fixes the problem. For more information, see [SQL Server versions and updates](https://support.microsoft.com/help/321185).
 - To schedule and automate backups for SQL Server Express editions, see [Schedule and automate backups of SQL Server databases in SQL Server Express](./schedule-automate-backup-database.md).
 
-## Reference topics for SQL Server backup and restore
+## Reference articles for SQL Server backup and restore
 
-The following table lists topics to review for specific backup and restore tasks.
+The following table lists articles to review for specific backup and restore tasks.
 
 |Article|Description|
 |---|---|
@@ -257,10 +271,3 @@ The following table lists topics to review for specific backup and restore tasks
 |[Manage metadata when making a database available on another server](/sql/relational-databases/databases/manage-metadata-when-making-a-database-available-on-another-server)|Considerations to keep in mind when you move a database or hit problems that affect logins, encryption, replication, permissions, and so on.|
 |[Transaction log backups (SQL Server)](/sql/relational-databases/backup-restore/transaction-log-backups-sql-server)|Presents concepts about how to back up and restore (apply) transaction logs in the Full and Bulk-logged recovery models. Explains how to take routine transaction log backups to recover data.|
 |[SQL Server managed backup to Microsoft Azure](/sql/relational-databases/backup-restore/sql-server-managed-backup-to-microsoft-azure)|Introduces managed backup and the related procedures.|
-
-## Related content
-
-- [Back up and restore of SQL Server databases](/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases)
-- [Permissions for backup](/sql/t-sql/statements/backup-transact-sql)
-- [Possible media errors during backup and restore (SQL Server)](/sql/relational-databases/backup-restore/possible-media-errors-during-backup-and-restore-sql-server)
-- [Move a TDE protected database to another SQL Server](/sql/relational-databases/security/encryption/move-a-tde-protected-database-to-another-sql-server)
