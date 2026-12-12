@@ -1,7 +1,7 @@
 ---
 title: Validate I/O Subsystems with SQLIOSim
 description: Validate your I/O subsystem before you deploy SQL Server. Learn how to use SQLIOSim to simulate read, write, checkpoint, backup, and sort activities on disk.
-ms.date: 04/16/2026
+ms.date: 12/11/2026
 ms.topic: how-to
 ms.reviewer: rdorr, bobward, jopilov, v-shaywood
 ms.custom: sap:SQL Server Management, Query and Data Tools
@@ -26,12 +26,12 @@ SQLIOSim doesn't interact with SQL Server, and doesn't require SQL Server to be 
 
 SQLIOSim doesn't guarantee data security or integrity. The tool provides baseline testing of a system environment, and might expose potential data integrity issues.
 
-For more information about logging and data storage, see [Description of logging and data storage algorithms that extend data reliability in SQL Server](~/sql/database-engine/database-file-operations/logging-data-storage-algorithms.md).
+For more information about logging and data storage, see [Description of logging and data storage algorithms that extend data reliability in SQL Server](../database-engine/database-file-operations/logging-data-storage-algorithms.md).
 
-If you have to run performance benchmarks and determine I/O throughput capacity, use the [Diskspd](https://aka.ms/diskspd) tool instead.
+If you need to run performance benchmarks and determine I/O throughput capacity, use the [Diskspd](https://aka.ms/diskspd) tool instead.
 
 > [!TIP]
-> Run SQLIOSim on every new storage configuration before production deployment. This testing helps make sure that the system honors write-order and flush semantics even if caching layers are present. Such layers include controller cache, firmware buffering, and SAN optimizations.
+> Run SQLIOSim on every new storage configuration before production deployment. This testing helps ensure that the system honors write-order and flush semantics even if caching layers are present. Such layers include controller cache, firmware buffering, and SAN optimizations.
 
 ## SQLIOSim location
 
@@ -58,20 +58,20 @@ The following examples shows how to run SQLIOSim by using the GUI and command li
 
 ### Example 1: Use GUI
 
-1. Go to _C:\Program Files\Microsoft SQL Server\MSSQLXX.\<InstanceName>\MSSQL\Binn_.
-1. Start the _SQLIOSIM.EXE_ application.
-1. Look in the **Files and Configuration** window for default settings that you can modify to match your configuration needs.
+1. Go to `C:\Program Files\Microsoft SQL Server\MSSQLXX.<InstanceName>\MSSQL\Binn`.
+1. Start the `SQLIOSIM.EXE` application.
+1. In the **Files and Configuration** window, look for default settings that you can modify to match your configuration needs.
 
    :::image type="content" source="media/sqliosim/sqliosim-files-and-configuration.png" alt-text="Screenshot that shows the file configuration." lightbox="media/sqliosim/sqliosim-files-and-configuration.png":::
 
-1. Select the first _mdx_ file in the list, _C:\temp\sqliosim\sqliosim.mdx_. This file is the equivalent of a data file.
+1. Select the first `mdx` file in the list, `C:\temp\sqliosim\sqliosim.mdx`. This file is the equivalent of a data file.
 1. Change the file settings, such as the files location, size, max size, or increment. Keep the **Log File** option cleared because you want to simulate a data file. Then, select **Apply**.
 
    :::image type="content" source="media/sqliosim/sqliosim-modify-data-file.png" alt-text="Screenshot that shows the data file configuration." lightbox="media/sqliosim/sqliosim-modify-data-file.png":::
 
-   The example shows that the location of the file is changed to _D:\temp\sqliosim\sqliosim.mdx_, its size is set to _2048_ MB, its max size is set to _4096_ MB, and its increment size is set to _64_ MB.
+   The example shows that the location of the file is changed to `D:\temp\sqliosim\sqliosim.mdx`, its size is set to `2048` MB, its max size is set to `4096` MB, and its increment size is set to `64` MB.
 
-1. Change the second file, the one that has the _ldx_ suffix. This file represents the equivalent of a transaction log file. Make sure that the **Log File** option remains selected. After you finish, select **Apply**.
+1. Change the second file, the one that has the `ldx` suffix. This file represents the equivalent of a transaction log file. Make sure that the **Log File** option remains selected. After you finish, select **Apply**.
 
    :::image type="content" source="media/sqliosim/sqliosim-modify-log-file.png" alt-text="Screenshot of log file configuration." lightbox="media/sqliosim/sqliosim-modify-log-file.png":::
 
@@ -149,7 +149,7 @@ _SQLIOSIM.COM_ accepts a limited number of command-line parameters to control ba
 
 Use a configuration file together with SQLIOSim to help you choose all the settings for the I/O simulation up front. This configuration file can you to automate executions of SQLIOSim.
 
-You can download sample configuration files for various tests from the SQL Server support team's [GitHub repo](https://github.com/microsoft/mssql-support/tree/master/sqliosim).
+You can download sample configuration files for various tests from the [SQL Samples repository](https://github.com/microsoft/sql-server-samples/tree/master/samples/features/sqliosim).
 
 You don't have to use a configuration file. If you don't use a configuration file, all parameters take default values except the data file location and the log file location. You must use one of the following methods to specify the data file location and the log file location:
 
@@ -163,19 +163,19 @@ Use these five sample configuration files for automated SQLIOSim runs.
 
 | Sample file | Description | Parameters that differ from the default configuration file |
 | --- | --- | --- |
-| [sqliosim.default.cfg.ini](https://github.com/microsoft/mssql-support/blob/master/sqliosim/sqliosim.cfg.windows/sqliosim.default.cfg.ini) |  |  |
-| [sqliosim.hwcache.cfg.ini](https://github.com/microsoft/mssql-support/blob/master/sqliosim/sqliosim.cfg.windows/sqliosim.hwcache.cfg.ini) | - Minimizes reads<br/><br/>- Keeps files small to retain them fully in memory<br/><br/>- No sequential reads | For the **AuditUser** section and for the **ReadAheadUser** section:<br/><br/>`CacheHitRatio=10000`<br/>`UserCount=0` |
-| [sqliosim.nothrottle.cfg.ini](https://github.com/microsoft/mssql-support/blob/master/sqliosim/sqliosim.cfg.windows/sqliosim.nothrottle.cfg.ini) | - Removes I/O throttling<br/><br/>- Minimizes the time to wait to increase I/O volume | `TargetIODuration=1000000`<br/>`AuditDelay=10`<br/>`RADelay=10` |
-| [sqliosim.seqwrites.cfg.ini](https://github.com/microsoft/mssql-support/blob/master/sqliosim/sqliosim.cfg.windows/sqliosim.seqwrites.cfg.ini) | - Minimizes reads<br/><br/>- Keeps files small to retain them fully in memory<br/><br/>- Makes files non-shrinkable<br/><br/>- No sequential reads<br/><br/>- No random access<br/><br/>- Bulk update in large chunks without delays | `Shrinkable=FALSE`<br/><br/>For the **AuditUser**, **ReadAheadUser**, and **RandomUser** sections:<br/><br/>`CacheHitRatio=10000`<br/>`ForceReadAhead=FALSE`<br/>`BuffersBUMin=600`<br/>`BuffersBUMax=1000`<br/>`BUDelay=1`<br/>`UserCount=0` |
-| [sqliosim.sparse.cfg.ini](https://github.com/microsoft/mssql-support/blob/master/sqliosim/sqliosim.cfg.windows/sqliosim.sparse.cfg.ini) | - Uses only 32 MB of memory<br/><br/>- Makes target I/O duration large enough to enable many outstanding I/O requests<br/><br/>- Disables scatter/gather APIs to issue separate I/O requests for every 8 KB page<br/><br/>- Creates a 1 GB non-shrinkable file<br/><br/>- Creates a 1 GB nonshrinkable secondary sparse stream in the file | `MaxMemoryMB=32`<br/>`TestCycles=3`<br/>`TestCycleDuration=600`<br/>`TargetIODuration=10000`<br/>`UseScatterGather=FALSE`<br/><br/>`[File1]`<br/>`FileName=sqliosim.mdx`<br/>`InitialSize=1000 MaxSize=1000`<br/>`Increment=10`<br/>`Shrinkable=FALSE`<br/>`LogFile=FALSE`<br/>`Sparse=FALSE`<br/><br/>`[File2]`<br/>`FileName=sqliosim.ldx`<br/>`InitialSize=50`<br/>`MaxSize=50`<br/>`Increment=0`<br/>`Shrinkable=FALSE`<br/>`LogFile=TRUE`<br/>`Sparse=FALSE`<br/><br/>`[File3]`<br/>`FileName=sqliosim.mdx:replica`<br/>`InitialSize=1000`<br/>`MaxSize=1000`<br/>`Increment=10`<br/>`Shrinkable=FALSE`<br/>`LogFile=FALSE`<br/>`Sparse=TRUE` |
+| [sqliosim.default.cfg.ini](https://github.com/microsoft/sql-server-samples/blob/master/samples/features/sqliosim/windows/sqliosim.default.cfg.ini) |  |  |
+| [sqliosim.hwcache.cfg.ini](https://github.com/microsoft/sql-server-samples/blob/master/samples/features/sqliosim/windows/sqliosim.hwcache.cfg.ini) | - Minimizes reads<br/><br/>- Keeps files small to retain them fully in memory<br/><br/>- No sequential reads | For the **AuditUser** section and for the **ReadAheadUser** section:<br/><br/>`CacheHitRatio=10000`<br/>`UserCount=0` |
+| [sqliosim.nothrottle.cfg.ini](https://github.com/microsoft/sql-server-samples/blob/master/samples/features/sqliosim/windows/sqliosim.nothrottle.cfg.ini) | - Removes I/O throttling<br/><br/>- Minimizes the time to wait to increase I/O volume | `TargetIODuration=1000000`<br/>`AuditDelay=10`<br/>`RADelay=10` |
+| [sqliosim.seqwrites.cfg.ini](https://github.com/microsoft/sql-server-samples/blob/master/samples/features/sqliosim/windows/sqliosim.seqwrites.cfg.ini) | - Minimizes reads<br/><br/>- Keeps files small to retain them fully in memory<br/><br/>- Makes files non-shrinkable<br/><br/>- No sequential reads<br/><br/>- No random access<br/><br/>- Bulk update in large chunks without delays | `Shrinkable=FALSE`<br/><br/>For the **AuditUser**, **ReadAheadUser**, and **RandomUser** sections:<br/><br/>`CacheHitRatio=10000`<br/>`ForceReadAhead=FALSE`<br/>`BuffersBUMin=600`<br/>`BuffersBUMax=1000`<br/>`BUDelay=1`<br/>`UserCount=0` |
+| [sqliosim.sparse.cfg.ini](https://github.com/microsoft/sql-server-samples/blob/master/samples/features/sqliosim/windows/sqliosim.sparse.cfg.ini) | - Uses only 32 MB of memory<br/><br/>- Makes target I/O duration large enough to enable many outstanding I/O requests<br/><br/>- Disables scatter/gather APIs to issue separate I/O requests for every 8 KB page<br/><br/>- Creates a 1 GB non-shrinkable file<br/><br/>- Creates a 1 GB nonshrinkable secondary sparse stream in the file | `MaxMemoryMB=32`<br/>`TestCycles=3`<br/>`TestCycleDuration=600`<br/>`TargetIODuration=10000`<br/>`UseScatterGather=FALSE`<br/><br/>`[File1]`<br/>`FileName=sqliosim.mdx`<br/>`InitialSize=1000 MaxSize=1000`<br/>`Increment=10`<br/>`Shrinkable=FALSE`<br/>`LogFile=FALSE`<br/>`Sparse=FALSE`<br/><br/>`[File2]`<br/>`FileName=sqliosim.ldx`<br/>`InitialSize=50`<br/>`MaxSize=50`<br/>`Increment=0`<br/>`Shrinkable=FALSE`<br/>`LogFile=TRUE`<br/>`Sparse=FALSE`<br/><br/>`[File3]`<br/>`FileName=sqliosim.mdx:replica`<br/>`InitialSize=1000`<br/>`MaxSize=1000`<br/>`Increment=10`<br/>`Shrinkable=FALSE`<br/>`LogFile=FALSE`<br/>`Sparse=TRUE` |
 
 ### Caveats on parameter values
 
 - If the name of the parameter indicates that the parameter is a ratio or a percentage, the value of the parameter is expressed as the percentage or the ratio divided by 0.01. For example, the value of the `CacheHitRatio` parameter is `10 percent`. This value is expressed as `1000` because 10 divided by 0.01 equals `1000`. The maximum value of a percentage parameter is `10000`.
 - If the parameter type is numeric, and you assign a non-numeric value to the parameter, the SQLIOSim tool sets the parameter to `0`.
-- If the parameter type is boolean, the valid values that you can assign to the parameter are `true` and `false`. Additionally, the values are case-sensitive. The SQLIOSim tool ignores any invalid values.
+- If the parameter type is boolean, you can assign only `true` and `false` as valid values. The values are case-sensitive. The SQLIOSim tool ignores any invalid values.
 - If a pair of parameters indicates a minimum value and a maximum value, the minimum value must not exceed the maximum value. For example, the value of the `MinIOChainLength` parameter must not be larger than the value of the `MaxIOChainLength` parameter.
-- If the parameter indicates a number of pages, the SQLIOSim tool checks the value that you assign to the parameter against the file that the SQLIOSim tool processes. The SQLIOSim tool performs this check to make sure that the number of pages doesn't exceed the file size.
+- If the parameter indicates a number of pages, the SQLIOSim tool checks the value that you assign to the parameter against the file that the SQLIOSim tool processes. The SQLIOSim tool performs this check to ensure that the number of pages doesn't exceed the file size.
 
 ### Configuration file sections
 
@@ -300,7 +300,7 @@ The semicolon character (;) at the start of a line in the configuration _.ini_ f
 
 The SQLIOSim tool creates separate data files and log files to simulate the I/O patterns that SQL Server generates in its data file and its log file. The SQLIOSim tool doesn't use the SQL Server engine to perform stress activity. Therefore, you can use the SQLIOSim tool to test a computer before you install SQL Server.
 
-When you run the SQLIOSim tool, make sure that you specify the same file location that you use for your SQL Server database files. When you do this, the tool simulates the same I/O path that your SQL Server database uses.
+When you run the SQLIOSim tool, ensure that you specify the same file location that you use for your SQL Server database files. When you do this, the tool simulates the same I/O path that your SQL Server database uses.
 
 You can enable the compress or encrypt attributes for the existing test files. You can also enable these attributes for the existing directory where the test files are created. The corresponding options to enable these attributes are located in the **Properties** dialog box for a file or a directory.
 
@@ -333,4 +333,4 @@ The sum of the `MaxMemoryMB` parameter for each instance must be less than or eq
 ## Related content
 
 - [Use the SQLIOSim tool to simulate SQL Server activity on a disk subsystem on Linux](sqliosim-utility-simulate-activity-disk-subsystem-linux.md)
-- [SQL Server diagnostics detects unreported I/O problems due to stale reads or lost writes](~/sql/database-engine/database-file-operations/diagnostics-for-unreported-io-problems.md)
+- [SQL Server diagnostics detects unreported I/O problems due to stale reads or lost writes](../database-engine/database-file-operations/diagnostics-for-unreported-io-problems.md)
