@@ -1,13 +1,13 @@
 ---
 title: Can't delete record because of a restrict-delete relationships
 description: Provides a resolution to identify and delete related records to resolve issues with restrict-delete associations in Dynamics 365 Field Service.
-author: jshotts
-ms.author: jasonshotts
-ms.reviewer: v-wendysmith
-ms.date: 01/09/2026
+ms.reviewer: jasonshotts, v-wendysmith
+ms.date: 12/14/2026
 ms.custom: sap:Customizations and Integrations
 ---
 # Can't delete record because of a restrict-delete relationship
+
+## Summary
 
 This article helps resolve issues with deleting records that have a *restrict-delete* association in Microsoft Dynamics 365 Field Service.
 
@@ -15,7 +15,7 @@ This article helps resolve issues with deleting records that have a *restrict-de
 
 Related records with a *restrict-delete* association block the record deletion.
 
-## Resolution
+## Solution
 
 To fix this issue, identify the relevant entities with such relationships, and then delete the records of those entities related to the record you are now trying to delete.
 

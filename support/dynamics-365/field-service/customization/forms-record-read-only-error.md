@@ -1,13 +1,13 @@
 ---
 title: Forms show an error about being read-only
 description: Resolves the issues with read-only forms in Dynamics 365 Field Service.
-author: jshotts
-ms.author: jasonshotts
-ms.reviewer: v-wendysmith
-ms.date: 12/29/2025
+ms.reviewer: jasonshotts, v-wendysmith
+ms.date: 12/14/2026
 ms.custom: sap:Customizations and Integrations
 ---
 # Forms show an error about being read-only in Dynamics 365 Field Service
+
+## Summary
 
 This article helps resolve an error message that occurs in Microsoft Dynamics 365 Field Service forms.
 
@@ -17,7 +17,7 @@ The error message occurs in the Dynamics 365 Field Service forms:
 
 > This form can only be used on service-maintenance based records. Record is read only.
 
-## Resolution
+## Solution
 
 Dynamics 365 Field Service makes the out-of-the-box Field Service opportunity, lead, quote, and invoice forms read-only when it detects the record isn't a service-maintenance based record. Field Service forms, or forms copied from Field Service forms, don't support opportunity, lead, quote, and invoice records other than Field Service opportunity, lead, quote, and invoice.
 
