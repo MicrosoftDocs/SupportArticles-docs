@@ -2,10 +2,12 @@
 title: Can't identify the user shown in an error message 
 description: Resolves an issue where you can't identify the user shown in an error message in Microsoft Dynamics 365 Field Service.
 ms.reviewer: jacoh, v-wendysmith
-ms.date: 01/09/2026
+ms.date: 12/14/2026
 ms.custom: sap:Administration
 ---
 # Can't identify the user shown in an error message in Dynamics 365 Field Service
+
+## Summary
 
 This article resolves an issue where you can't identify the user shown in a Field Service error message that contains the user ID.
 
@@ -17,7 +19,7 @@ In Microsoft Dynamics 365 Field Service, you receive an error message that conta
 
 The Dataverse error message related to a user shows the Dynamics 365 Field Service user ID instead of the [Microsoft Entra ID](/entra/fundamentals/new-name) user ID. In addition, the Dataverse user ID is specific to the environment.
 
-## Resolution
+## Solution
 
 > [!NOTE]
 > You need administrator permissions in Dynamics 365 Field Service to perform the steps.
