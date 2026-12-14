@@ -1,13 +1,13 @@
 ---
 title: Date Window Start or End fields don't exist
 description: Resolves missing Date Window Start/End fields in Dynamics 365 Field Service with Time From/To Promised fields.
-author: jshotts
-ms.author: jasonshotts
-ms.reviewer: v-wendysmith
-ms.date: 12/29/2025
+ms.reviewer: jasonshotts, v-wendysmith
+ms.date: 12/14/2026
 ms.custom: sap:Administration
 ---
-# Date Window Start/End fields don't exist in Dynamics 365 Field Service
+# Date Window Start and End fields don't exist in Dynamics 365 Field Service
+
+## Summary
 
 This article discusses the missing **Date Window Start** and **Date Window End** fields in Microsoft Dynamics 365 Field Service.
 

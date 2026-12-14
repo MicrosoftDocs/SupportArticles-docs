@@ -1,8 +1,8 @@
 ---
 title: Resolve Form Issues in Customer Insights - Journeys
-description: Troubleshoot forms in Dynamics 365 Customer Insights - Journeys, including embedding, publishing, lookup fields, submissions, and double opt-in emails.
-ms.date: 10/09/2026
-ms.reviewer: alfergus, v-shaywood, petrjantac, stbeliak
+description: Troubleshoot forms in Dynamics 365 Customer Insights - Journeys. Learn how to fix embedding, publishing, lookup, submission, and double opt-in email issues.
+ms.date: 12/14/2026
+ms.reviewer: udag, v-shaywood, petrjantac, stbeliak, zeynepdogus
 ai-usage: ai-assisted
 search.audienceType: 
   - admin
@@ -17,7 +17,7 @@ ms.custom:
 
 ## Summary
 
-This article helps you troubleshoot Marketing forms and Event Registration forms in Dynamics 365 Customer Insights - Journeys. It covers embedded forms that don't appear, broken styles or screen-reader problems, standalone publishing failures, missing lead sources, removed JavaScript, failed submissions, missing lookup values, and double opt-in confirmation emails that aren't sent. Start with the symptom that matches your problem.
+This article helps you troubleshoot Marketing forms and Event Registration forms in Dynamics 365 Customer Insights - Journeys. It covers embedded forms that don't appear, broken styles or screen-reader problems, standalone publishing failures, missing lead sources, removed JavaScript, failed submissions, duplicate contacts after nearly simultaneous submissions, missing lookup values, and double opt-in confirmation emails that aren't sent. Start with the symptom that matches your problem.
 
 ## Embedded form isn't visible on the page
 
@@ -59,18 +59,30 @@ A form submission might fail because of issues with custom plug-ins or because o
 > [!IMPORTANT]
 > You can only resubmit failed submissions. By resubmitting, you might create a duplicate contact, such as when the submission fails because of a contact point consent creation error. Resubmitting runs the entire submission process again. To avoid duplicate records, you can change the matching strategy before you resubmit.
 
+## Duplicate contacts are created after nearly simultaneous form submissions
+
+Form submissions with the same email address can create separate contact records when they're processed concurrently. If each submission checks for an existing contact before either has created one, both can find no match and create a contact.
+
+To clean up existing duplicates:
+
+1. Make sure [duplicate detection is turned on](/power-apps/developer/data-platform/enable-disable-duplicate-detection) and [suitable duplicate detection rules](/power-platform/admin/set-up-duplicate-detection-rules-keep-data-clean) for contacts are published.
+1. Run a duplicate detection job to find potential duplicate contacts. For instructions and prerequisites, see [Run bulk system jobs to detect duplicate records](/power-platform/admin/run-bulk-system-jobs-detect-duplicate-records).
+1. Review the potential duplicates and merge appropriate pairs of contact records. For instructions, see [Merge duplicate records](/power-apps/user/merge-duplicate-records).
+
+This cleanup addresses existing duplicate records. It doesn't prevent the timing race between concurrent form submissions.
+
 ## Lookup field values are missing
 
-If values are missing in lookup fields on a form, the issue is often caused by missing or insufficient field permissions. Check the following settings:
+If values are missing in lookup fields on a form, the issue often occurs because of missing or insufficient field permissions. Check the following settings:
 
-- Confirm that the required permissions are granted for all fields used in the lookup, including custom fields and fields referenced in filters.
-- If the lookup uses filters, confirm that the filters are set up correctly.
+- Confirm that you have the required permissions for all fields used in the lookup, including custom fields and fields referenced in filters.
+- If the lookup uses filters, confirm that you set up the filters correctly.
 
 ## Double opt-in confirmation email isn't sent
 
-Double opt-in is turned on for the form's compliance profile, but people who submit the form don't receive the confirmation email. Instead, the submission is processed right away, and the contact or lead is created or updated without waiting for confirmation.
+A confirmation email might not be sent out even when double opt-in is turned on for the form's compliance profile. Instead, the submission is processed right away, and the contact or lead is created or updated without waiting for confirmation.
 
-First, rule out the settings that stop double opt-in from applying to a submission. Learn more in [Double opt-in in real-time journeys](/dynamics365/customer-insights/journeys/real-time-marketing-double-opt-in).
+In this scenario, first rule out the settings that stop double opt-in from applying to a submission. Learn more in [Double opt-in in real-time journeys](/dynamics365/customer-insights/journeys/real-time-marketing-double-opt-in).
 
 - The **Double Opt-In** feature switch is off, or double opt-in isn't turned on in the **Double Opt-In** tab of the compliance profile.
 - Double opt-in is turned off in the form's settings. Forms that existed before the feature switch was turned on have double opt-in turned off by default.
@@ -94,7 +106,7 @@ The change applies only to new submissions. Submissions that were already proces
 
 Failed form submissions typically appear as "Failed to create target entity" or "Failed to update target entity" in the logs. These errors often relate to a customization that creates or updates a contact or lead entity.
 
-:::image type="content" source="media/troubleshooting-forms/submission-pipeline.png" alt-text="Diagram comparing successful and unsuccessful form submission pipelines." lightbox="media/troubleshooting-forms/submission-pipeline.png":::
+:::image type="content" source="media/troubleshooting-forms/submission-pipeline.png" alt-text="Screenshot of a diagram comparing successful and unsuccessful form submission pipelines." lightbox="media/troubleshooting-forms/submission-pipeline.png":::
 
 To troubleshoot a failed form submission, follow these steps:
 
