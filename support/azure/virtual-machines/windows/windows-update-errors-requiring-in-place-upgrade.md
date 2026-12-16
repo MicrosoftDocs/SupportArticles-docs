@@ -1,15 +1,18 @@
 ---
-title: Troubleshoot Windows Update Errors That Require In-Place Upgrades for Azure VMs
-description: Learn how to resolve Windows Update errors that require in-place upgrades for Azure VMs.
+title: Troubleshoot Windows Update errors that require in-place upgrades for Azure VMs
+description: Learn how to identify Windows Update error codes that signal servicing stack corruption on Azure VMs, and follow the steps to run an in-place upgrade.
 ms.service: azure-virtual-machines
-ms.date: 07/13/2026
-manager: dcscontentpm
-audience: itpro
+ms.date: 12/07/2026
 ms.topic: troubleshooting
-ms.reviewer: scotro, jdickson, v-liuamson, v-gsitser
+manager: dcscontentpm
+author: kaushika-msft
+ms.author: kaushika
+audience: itpro
+ms.reviewer: scotro, jdickson, ericor, azurevmcptcic, maulikshah, yogitagohel, v-weizhu
 ms.custom:
 - sap:Windows Update and OS Upgrades
 - pcy:WinComm Devices Deploy
+ai-usage: ai-assisted
 ---
 
 # Troubleshoot Windows Update errors that require in-place upgrades for Azure VMs
@@ -18,12 +21,11 @@ ms.custom:
 
 ## Summary
 
-This article lists Windows Update error codes that indicate severe Component-Based Servicing (CBS) or servicing stack corruption on Azure virtual machines (VMs). When one of these errors appears in the CBS log, the only reliable resolution is an in-place upgrade (IPU) of the Windows Server OS. The IPU reinstalls the OS while preserving your data, applications, and settings.
+This article helps you resolve Windows Update errors on Azure virtual machines (VMs) that require an in-place upgrade. It lists the error codes that indicate severe Component-Based Servicing (CBS) or servicing stack corruption, and explains how to run an in-place upgrade of Windows Server that preserves your data, applications, and settings.
 
 > [!IMPORTANT]
 > This article covers the Windows Server upgrade process for Microsoft Azure servers and virtual machines (VMs) only. To upgrade an instance of Windows Server that isn't running on an Azure VM, see [In-place upgrade for VMs not running Windows Server in Azure](/windows-server/get-started/perform-in-place-upgrade).
->
-> This article doesn't cover Windows Client scenarios.
+> This article doesn't cover Windows client (Windows 10 or Windows 11) VMs. For those scenarios, including repairing Windows 11 with **Reinstall now**, see [In-place upgrade for supported VMs running Windows in Azure (Windows client)](in-place-system-upgrade.md).
 
 [!INCLUDE [Azure VM Windows Update / Windows OS Upgrade Diagnostic Tools](~/includes/azure/virtual-machines-runcmd-wu-tools.md)]
 
@@ -33,7 +35,9 @@ For VMs that are running on Azure, certain Windows Update errors require an in-p
 
 Make sure that you have administrative access to perform in-place upgrades.
 
-## How to identify the errors
+## Identify Windows Update errors in CBS logs
+
+ The following table lists the error codes and their descriptions.
 
 To identify Windows Update errors, check the `C:\Windows\Logs\CBS` file path for the Component-Based Servicing (CBS) log file (**CBS.log**), **CbsPersist_XXXXXXXXXXXXXX.log**, or the **CbsPersist_XXXXXXXXXXXXXX.cab** file for one of the following error entries.
 
@@ -46,17 +50,17 @@ To identify Windows Update errors, check the `C:\Windows\Logs\CBS` file path for
 | 0x80073712   | ERROR_SXS_COMPONENT_STORE_CORRUPT      | Component store is corrupted.                                                 |
 | 0x800F080D   | CBS_E_MANIFEST_INVALID_ITEM            | Invalid CBS manifest. Points to component corruption.                         |
 | 0x800F081F   | CBS_E_SOURCE_MISSING                   | Missing source files. Windows can't find the files to complete the update.    |
-| 0x800F0830   | CBS_E_IMAGE_UNSERVICEABLE              | Image unserviceable. Often requires a repair or IPU.                          |
+| 0x800F0830   | CBS_E_IMAGE_UNSERVICEABLE              | Image unserviceable. Often requires a repair or in-place upgrade.             |
 | 0x800F0831   | CBS_E_STORE_CORRUPTION                 | Update package corruption (particularly in the component store).              |
 | 0x800F0900   | CBS_E_XML_PARSER_FAILURE               | Generic XML parsing failure. Might indicate serious servicing issues.         |
 | 0x800F0904   | CBS_E_MORE_THAN_ONE_ACTIVE_EDITION     | Invalid configuration in update metadata.                                     |
 | 0x800F0982   | PSFX_E_MATCHING_COMPONENT_NOT_FOUND    | Often associated with cumulative update failures.                             |
 | 0x800F0984   | PSFX_E_MATCHING_BINARY_MISSING         | Matching component directory exists but binary is missing.                    |
 | 0x800F0985   | PSFX_E_APPLY_REVERSE_DELTA_FAILED      | Possibly related to missing manifests or payloads.                            |
-| 0x800F0986   | PSFX_E_APPLY_FORWARD_DELTA_FAILED      | Often requires servicing stack repair or IPU.                                 |
+| 0x800F0986   | PSFX_E_APPLY_FORWARD_DELTA_FAILED      | Often requires servicing stack repair or in-place upgrade.                    |
 | 0x800F0987   | PSFX_E_NULL_DELTA_HYDRATION_FAILED     | Package corruption or integration failure.                                    |
 | 0x800F0988   | PSFX_E_INVALID_DELTA_COMBINATION       | Possibly related to specific update branch or delta patch issues.             |
-| 0x800F0989   | PSFX_E_REVERSE_DELTA_MISSING           | Seen during cumulative update failures. IPU might be the only resolution.     |
+| 0x800F0989   | PSFX_E_REVERSE_DELTA_MISSING           | Seen during cumulative update failures. An in-place upgrade might be the only resolution.     |
 | 0x800F0922   | CBS_E_INSTALLERS_FAILED                | Processing advanced installers and generic commands failed.                   |
 | 0x800F0805   | CBS_E_INVALID_PACKAGE                  | Package is invalid. Typically a download or metadata corruption issue.        |
 | 0x800F0991   | PSFX_E_MISSING_PAYLOAD_FILE            | Associated with update sequencing or dependency errors.                       |
@@ -94,28 +98,25 @@ The Azure VM has internal corruption in the Windows servicing stack. This stack 
 
 To resolve this issue, we recommend that you perform an in-place upgrade of Windows Server within the Azure VM. This process reinstalls the OS while preserving your data, apps, and settings.
 
-### Instructions for troubleshooting
+### Run an in-place upgrade
+
+Follow these steps to troubleshoot and resolve Windows Update errors that require an in-place upgrade:
 
 1. Review the prerequisites:
    1. Make sure that you have administrative access to the VM.
    1. Verify that the VM is running on Azure.
-
-1. Back up the VM. Use Azure Backup or take a snapshot to make sure that you can restore the VM, if it's necessary.
-
+1. Back up the VM. Use Azure Backup or take a snapshot to make sure that you can restore the VM (if necessary).
 1. Review the following logs for known error codes:
    - `CBS.log`
    - `CbsPersist_*.log`
    - `CbsPersist_*.cab`
-
 1. Follow the guidance in [In-place upgrade for VMs running Windows Server in Azure](/azure/virtual-machines/windows-in-place-upgrade?context=/troubleshoot/azure/virtual-machines/windows/context/context).
-
 1. Run the upgrade:
     1. At an elevated command prompt, change to **drive with ISO**.
     1. Enter setup.exe /auto upgrade /dynamicupdate disable.
     1. When you're prompted, select **Keep personal files and apps**.
     1. To complete the upgrade, follow the on-screen instructions.
-
-1. Post-upgrade checks
+1. Perform these post-upgrade checks:
    1. Verify system functionality.
    1. Reapply any custom configurations or policies as necessary.
    1. Re-enable any services, such as **Azure Backup** or **monitoring agents**, if they were paused.
@@ -124,9 +125,9 @@ To resolve this issue, we recommend that you perform an in-place upgrade of Wind
 
 If you can't resolve the issue by using the steps in this article, collect the following logs before you contact Azure support:
 
-- **CBS logs:** Located at `C:\Windows\Logs\CBS\CBS.log` and archived `CbsPersist_*.cab` files in the same folder.
-- **DISM log:** Located at `C:\Windows\Logs\DISM\dism.log`.
-- **SetupDiag output:** If the in-place upgrade fails, run [SetupDiag](/windows/deployment/upgrade/setupdiag) to identify the root cause.
+- **CBS logs** - Located at `C:\Windows\Logs\CBS\CBS.log` and archived `CbsPersist_*.cab` files in the same folder.
+- **DISM log** - Located at `C:\Windows\Logs\DISM\dism.log`.
+- **SetupDiag output** - If the in-place upgrade fails, run [SetupDiag](/windows/deployment/upgrade/setupdiag) to identify the root cause.
 
 ## References
 
