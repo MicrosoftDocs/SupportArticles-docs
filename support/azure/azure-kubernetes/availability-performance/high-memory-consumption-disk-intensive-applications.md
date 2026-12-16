@@ -1,7 +1,7 @@
 ---
 title: Troubleshoot High Memory Consumption in Disk-Intensive Applications
 description: Learn how to troubleshoot high memory consumption in disk-intensive Kubernetes pods caused by Linux kernel caching. Follow the steps to reduce memory pressure.
-ms.date: 10/23/2026
+ms.date: 12/16/2026
 manager: dcscontentpm
 author: kaushika-msft
 ms.author: kaushika
@@ -17,6 +17,8 @@ ai-usage: ai-assisted
 This article helps you troubleshoot high memory consumption in disk-intensive applications on Kubernetes pods. Learn how to identify Linux kernel caching as the cause and apply a fix to reduce memory pressure.
 
 Disk input and output operations are costly. Most operating systems implement caching strategies for reading and writing data to the filesystem. The [Linux kernel](https://www.kernel.org/doc) usually uses strategies like the [page cache](https://www.kernel.org/doc/gorman/html/understand/understand013.html) to improve overall performance. The primary goal of the page cache is to store data read from the filesystem in the cache, making it available in memory for future read operations.
+
+This article also helps you determine whether memory growth is expected cache behaviour, application memory pressure, or node-level pressure that causes OOM kills or pod evictions, and what action to take for each case.
 
 ## Prerequisites
 
@@ -34,10 +36,43 @@ The following table outlines common symptoms of high memory consumption:
 | Out-of-memory (OOM) kill. | This issue indicates memory problems exist on your pod. |
 | Increased memory usage after heavy disk activity. | After operations like backups, large file reads/writes, or data imports, memory consumption rises. |
 | Memory usage grows indefinitely. | The pod's memory consumption increases over time without reducing, like a memory leak, even if the application itself isn't leaking memory.|
+| Pod evicted | Pod status is Evicted due to memory (node pressure path). |
+| Node MemoryPressure | Node condition shows `MemoryPressure=True`; scheduling can be affected. |
+
+> [!NOTE]
+> In AKS, `kubectl top` reports a memory working-set value; it doesn’t separately identify application memory and file cache. The working set can include cached, file-backed memory, so high usage alone doesn’t establish application memory growth. Compare it with the container’s cgroup memory statistics described below.
+
 
 ## Troubleshooting checklist
 
-### Step 1: Inspect the pod working set
+### Step 1: Identify the failure type
+
+Run the following commands before inspecting pod memory statistics:
+
+```console
+kubectl describe pod <POD_NAME> -n <NAMESPACE>
+kubectl get events -n <NAMESPACE> --sort-by=.lastTimestamp
+kubectl describe node <NODE_NAME>
+kubectl top node <NODE_NAME>
+```
+> [!NOTE]
+> Namespace-scoped event queries may not show node-level events. For node-level signals, list events across all namespaces or inspect the node with `kubectl describe node <NODE_NAME>` and review its Events section.
+
+Example observations from a test AKS cluster:
+
+```text
+Last State: Terminated | Reason: OOMKilled | Exit Code: 137 | Restart Count: 2
+Event: OOMKilling - Memory cgroup out of memory; BackOff restarting failed container
+Node: MemoryPressure=False (KubeletHasSufficientMemory); kubectl top node: 2200Mi (7%)
+```
+Interpret the results:
+
+- **Last State: Terminated, Reason: OOMKilled:** The container was terminated by the OOM killer. If events show `Memory cgroup out of memory` and the configured container limit was reached, follow the Container OOMKilled path. Otherwise, also investigate node-level memory pressure.
+- **Status: Evicted, with a message referencing memory:** Evictions can also result from disk or PID pressure. Confirm memory as the cause using the eviction message, node conditions, and relevant events before following the Pod evicted / node MemoryPressure workaround.
+- **Node MemoryPressure=True:** The node reports memory pressure. See Pod evicted / node MemoryPressure.
+- **No OOMKilled, eviction, or `MemoryPressure=True`:** Cache growth might be expected. Confirm it using the memory-statistics steps before concluding that no action is needed.
+
+### Step 2: Inspect the pod working set
 
 To inspect the working set of pods that the Kubernetes Metrics API reports, run the following [kubectl top pods](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_top/) command.
 
@@ -49,7 +84,7 @@ my-deployment-fc94b7f98-m9z2l   1m           344Mi
 
 For detailed steps about how to identify which pod is consuming excessive memory, see [Troubleshoot memory saturation in AKS clusters](identify-memory-saturation-aks.md)
 
-### Step 2: Inspect pod memory statistics
+### Step 3: Inspect pod memory statistics
 
 To inspect the memory statistics of the [cgroups](https://kubernetes.io/docs/concepts/architecture/cgroups/) on the pod that's consuming excessive memory, follow these steps:
 
@@ -98,7 +133,7 @@ To inspect the memory statistics of the [cgroups](https://kubernetes.io/docs/con
 
     `working_set = (memory.current - inactive_file) / 1048576 = (10645012480 - 10256207872) / 1048576 = 370 MB`
 
-### Step 3: Determine kernel and application memory consumption
+### Step 4: Determine kernel and application memory consumption
 
 The following table describes some memory segments:
 
@@ -110,7 +145,7 @@ The following table describes some memory segments:
 
 Combined with [Step 2](#step-2-inspect-pod-memory-statistics), `anon` represents 5,197,824 bytes, which isn't close to the total amount reported by the working set metric. The `slab` memory segment used by the Linux kernel represents 354,682,456 bytes, which is almost all the memory reported by the working set metric on the pod.
 
-### Step 4: Drop the Linux kernel cache on a debugger pod
+### Step 5: Drop the Linux kernel cache on a debugger pod
 
 > [!NOTE]
 > This step might cause availability and performance problems. Don't run it in a production environment.
@@ -123,20 +158,20 @@ Combined with [Step 2](#step-2-inspect-pod-memory-statistics), `anon` represents
     my-deployment-fc94b7f98-m9z2l   1/1     Running   0          37m   10.244.1.17   aks-agentpool-26052128-vmss000004   <none>           <none>
     ```
 
-1. Create a debugger pod by using the [kubectl debug](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_debug/) command and start a `kubectl` session.
+2. Create a debugger pod by using the [kubectl debug](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_debug/) command and start a `kubectl` session.
 
     ```console
     $ kubectl debug node/<NODE_NAME> -it --image=mcr.microsoft.com/cbl-mariner/busybox:2.0
     $ chroot /host
     ```
 
-1. Drop the Linux kernel cache.
+3. Drop the Linux kernel cache.
 
     ```console
     echo 1 > /proc/sys/vm/drop_caches
     ```
 
-1. Check if the command in the previous step causes any effect by repeating [Step 1](#step-1-inspect-the-pod-working-set) and [Step 2](#step-2-inspect-pod-memory-statistics).
+4. Check if the command in the previous step causes any effect by repeating [Step 2](#step-2-inspect-the-pod-working-set) and [Step 3](#step-3-inspect-pod-memory-statistics).
 
     ```console
     $ kubectl top pods -A | grep -i "<DEPLOYMENT_NAME>"
@@ -173,10 +208,17 @@ By configuring appropriate memory limits and requests in Kubernetes or the speci
 > [!CAUTION]
 > Misconfigured pod memory limits can lead to problems like OOMKilled errors.
 
+### Choose the action based on the failure type
+
+- **Expected cache pattern, no pressure signals:** No corrective action is required; continue monitoring.
+- **Container OOMKilled:** Review application memory demand and set limits based on observed peak usage. Use the existing YAML example.
+- **Pod evicted / node MemoryPressure:** Align requests with real usage to reduce node overcommit. Consider a larger VM size or a dedicated node pool for disk-intensive workloads. See [Troubleshoot memory saturation in AKS clusters](identify-memory-saturation-aks.md).
+
 ## References
 
 - [Learn more about Azure Kubernetes Service (AKS) best practices](/azure/aks/best-practices)
 - [Monitor your Kubernetes cluster performance with Container insights](/azure/azure-monitor/containers/container-insights-analyze)
+- [Troubleshoot memory saturation in AKS clusters](identify-memory-saturation-aks.md)
 
 [!INCLUDE [Third-party information disclaimer](../../../includes/third-party-disclaimer.md)]
 
