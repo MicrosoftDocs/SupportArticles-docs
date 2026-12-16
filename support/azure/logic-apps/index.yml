@@ -23,5 +23,7 @@ landingContent:
         links:
           - text:  Troubleshoot Logic App Standard connectivity to storage private endpoints
             url: troubleshoot-storage-private-endpoints.md
-          - text:  Performance Troubleshooting & Optimization Guide
+          - text:  Troubleshoot and optimize Azure Logic Apps Standard performance
             url: performance-troubleshooting-guide.md
+          - text:  Built-in Event Hubs Connector — Best Practices and Troubleshooting
+            url: built-in-event-hubs-connector-best-practices-troubleshooting.md
