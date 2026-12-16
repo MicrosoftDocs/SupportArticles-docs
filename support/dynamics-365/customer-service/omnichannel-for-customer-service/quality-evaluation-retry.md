@@ -6,7 +6,7 @@ ai-usage: ai-assisted
 ms.topic: how-to
 ms.collection: CEnSKM-ai-copilot
 ms.update-cycle: 180-days
-ms.date: 10/28/2026
+ms.date: 12/16/2026
 ms.custom: sap:Customer Service Admin Center (CSAC)\Issue with Quality Evaluation Agent (QEA)
 ---
 
@@ -67,14 +67,16 @@ After you retry a failed evaluation:
 
 | Error code | Error details | Recommended action |
 | --- | --- | --- |
-| 424000 | Agent not Published | Ask an administrator to publish the Quality Evaluation Agent in Copilot Studio. Don't retry the evaluation until the agent is published. |
-| 429000 | Too Many Requests | The system is temporarily experiencing high demand. Retry the evaluation later. |
-| 500001 | Internal server error. Contact Microsoft Support. | Contact Microsoft Support. Retry the evaluation if advised. |
-| 400001 | Cross-Geo Data Movement Disabled | Cross-geo data movement isn't enabled. Contact your system administrator to enable the setting before retrying the evaluation. |
-| 403000 | Authentication Issue - Missing Privileges | The user doesn't have the required permissions to run the evaluation. Contact your system administrator. Don't retry until the required access is granted. |
+| 424000 | Agent not published | Ask an administrator to publish the Quality Evaluation Agent in Copilot Studio. Don't retry the evaluation until the agent is published. |
+| 429000 | Too many requests | The system is temporarily experiencing high demand. Retry the evaluation later. |
+| 500001 | Internal server error, Contact Microsoft support | Contact Microsoft Support. Retry the evaluation if advised. |
+| 400001 | Cross-geo data movement disabled | Cross-geo data movement isn't enabled. Contact your system administrator to enable the setting before retrying the evaluation. |
+| 403000 | Authentication issue - missing privileges | The user doesn't have the required permissions to run the evaluation. Contact your system administrator. Don't retry until the required access is granted. |
 | 404000 | Source record missing data | The source record can't be found or accessed. The record might be deleted or might not be within the accessible business unit. Contact your system administrator before retrying the evaluation. |
-| 400031 | Input configuration incorrect. Contact administrator. | The evaluation configuration is invalid. Contact your system administrator. Don't retry until the configuration is corrected. |
-| 500012, 500024 | Internal server error. Contact Microsoft Support. | Contact Microsoft Support. Retry the evaluation if advised. |
+| 400031 | Input configuration incorrect. Contact administrator | The evaluation configuration is invalid. Contact your system administrator. Don't retry until the configuration is corrected. |
+| 422000 | Content blocked by responsible AI policy | The conversation contains potentially harmful or offensive content that the AI isn't allowed to respond to, so it can't be evaluated. Retrying won't resolve this error |
+| 404017 | No meaningful interaction in the transcript | The conversation transcript doesn't have enough interaction between the customer and the representative to evaluate. Retrying won't resolve this error. |
+| 500012, 500024 | Internal server error, contact Microsoft support | Contact Microsoft Support. Retry the evaluation if advised. |
 
 ## Next steps
 

@@ -13,5 +13,11 @@ items:
       href: troubleshoot-connector-configuration-permission-failures.md
     - name: Performance Troubleshooting Guide
       href: performance-troubleshooting-guide.md
+    - name: Troubleshoot recurrence trigger schedules in Azure Logic Apps
+      href: troubleshoot-designer-trigger-recurrence-failures.md
+    - name: Troubleshoot HTTP action issues in Azure Logic Apps
+      href: troubleshoot-http-action-timeouts-throttling.md
     - name: Troubleshoot runtime instability in Azure Logic Apps Standard
       href: troubleshoot-standard-runtime-instability.md
+    - name: Built-in Event Hubs Connector — Best Practices and Troubleshooting
+      href: built-in-event-hubs-connector-best-practices-troubleshooting.md
