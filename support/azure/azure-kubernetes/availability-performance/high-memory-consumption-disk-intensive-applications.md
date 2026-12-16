@@ -143,7 +143,7 @@ The following table describes some memory segments:
 | `file` | The amount of memory used to cache filesystem data, including tmpfs and shared memory. |
 | `slab`  | The amount of memory used to store data structures in the Linux kernel. |
 
-Combined with [Step 2](#step-2-inspect-pod-memory-statistics), `anon` represents 5,197,824 bytes, which isn't close to the total amount reported by the working set metric. The `slab` memory segment used by the Linux kernel represents 354,682,456 bytes, which is almost all the memory reported by the working set metric on the pod.
+Combined with [Step 3](#step-3-inspect-pod-memory-statistics), `anon` represents 5,197,824 bytes, which isn't close to the total amount reported by the working set metric. The `slab` memory segment used by the Linux kernel represents 354,682,456 bytes, which is almost all the memory reported by the working set metric on the pod.
 
 ### Step 5: Drop the Linux kernel cache on a debugger pod
 
