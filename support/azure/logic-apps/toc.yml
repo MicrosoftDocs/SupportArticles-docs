@@ -13,5 +13,7 @@ items:
       href: troubleshoot-connector-configuration-permission-failures.md
     - name: Performance Troubleshooting Guide
       href: performance-troubleshooting-guide.md
+    - name: Troubleshoot HTTP action issues in Azure Logic Apps
+      href: troubleshoot-http-action-timeouts-throttling.md
     - name: Troubleshoot runtime instability in Azure Logic Apps Standard
       href: troubleshoot-standard-runtime-instability.md
