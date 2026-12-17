@@ -2,10 +2,12 @@
 title: Booking timestamp is created with incorrect time
 description: Resolves the incorrect booking timestamp created when the booking status is updated in the Dynamics 365 Field Service mobile app.
 ms.reviewer: jobaker, v-wendysmith, v-shaywood
-ms.date: 01/29/2026
+ms.date: 12/16/2026
 ms.custom: sap:Mobile application
 ---
 # Booking timestamp is created with an incorrect time in the Field Service mobile app
+
+## Summary
 
 This article provides a resolution for an issue where a [booking timestamp](/dynamics365/field-service/booking-timestamps) is created with incorrect time when the booking status is updated in the Microsoft Dynamics 365 Field Service mobile app.
 
@@ -13,7 +15,7 @@ This article provides a resolution for an issue where a [booking timestamp](/dyn
 
 On the `Booking` entity, there's an internal-use-only field called **Offline Timestamp** (`msdyn_offlinetimestamp`). This field captures the current time when a booking status is updated in offline mode. When the system synchronizes the booking to the server, it uses the offline timestamp to create the booking timestamp. If this field has no value, the current time is used.
 
-## Resolution
+## Solution
 
 Here are some ways to resolve scenarios that result in incorrect timestamps.
 

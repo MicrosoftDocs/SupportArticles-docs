@@ -2,10 +2,12 @@
 title: Field Service Mobile App Can't Start Due to Missing Files
 description: Resolves Dynamics 365 Field Service mobile app launch issues due to missing source records.
 ms.reviewer: jobaker, v-wendysmith, v-shaywood
-ms.date: 01/29/2026
+ms.date: 12/16/2026
 ms.custom: sap:Mobile application\Application is throwing errors
 ---
 # The Field Service mobile app fails to start due to missing files
+
+## Summary
 
 This article provides a resolution for an issue where the [Dynamics 365 Field Service mobile app](/dynamics365/field-service/mobile/overview) fails to start.
 
@@ -17,7 +19,7 @@ When you start using the [new user experience in the Dynamics 365 Field Service 
 
 Some required source records are missing. The installation process creates these records when you install the Field Service app, but in rare cases, the installation process doesn't create these records successfully or the records become corrupted. A user might also delete the records.
 
-## Resolution
+## Solution
 
 ### Step 1: Check if the MobileSource table contains data
 
