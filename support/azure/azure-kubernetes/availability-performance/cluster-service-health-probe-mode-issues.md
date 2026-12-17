@@ -1,7 +1,7 @@
 ---
 title: Troubleshoot AKS load balancer health probe mode
 description: Troubleshoot AKS load balancer health probe mode issues, resolve common failures quickly, and use the steps to restore healthy traffic routing.
-ms.date: 10/16/2026
+ms.date: 12/17/2026
 ms.topic: troubleshooting
 manager: dcscontentpm
 author: kaushika-msft
@@ -18,7 +18,7 @@ ai-usage: ai-assisted
 
 This article provides guidance on troubleshooting issues related to the Azure Kubernetes Service (AKS) load balancer health probe mode.
 
-The health probe mode feature enables you to configure how Azure Load Balancer checks the health of the nodes in your Azure Kubernetes Service (AKS) cluster. You can choose between two modes: Shared and ServiceNodePort. The Shared mode uses a single health probe for all external traffic policy cluster services that use the same load balancer. In contrast, the ServiceNodePort mode uses a separate health probe for each service. The Shared mode can reduce the number of health probes and improve the performance of the load balancer, but it requires some extra components to work properly. To enable this feature, see [How to enable the health probe mode feature by using Azure CLI](#how-to-enable-the-health-probe-mode-feature-by-using-azure-cli).
+The health probe mode feature enables you to configure how Azure Load Balancer checks the health of the nodes in your Azure Kubernetes Service (AKS) cluster. You can choose between two modes: Shared and ServiceNodePort. The Shared mode uses a single health probe for all external traffic policy cluster services that use the same load balancer. In contrast, the ServiceNodePort mode uses a separate health probe for each service. The Shared mode can reduce the number of health probes and improve the performance of the load balancer, but it requires some extra components to work properly. To enable this feature, see [How to enable the health probe mode feature by using Azure CLI](../availability-performance/cluster-service-health-probe-mode-issues#how-to-enable-the-health-probe-mode-feature-by-using-azure-cli).
 
 ## Symptoms 
 
@@ -47,7 +47,7 @@ To troubleshoot these problems, follow these steps:
     az aks get-credentials --resource-group $RESOURCE_GROUP --name $AKS_CLUSTER_NAME --overwrite-existing
     ```
 
-1. Check the resource provider frontend log to see if the health probe mode in the `LoadBalancerProfile` is properly configured. Use the `az aks show` command to view the `LoadBalancerProfile` property of your cluster. Run the following commands.
+1. Use the `az aks show` command to check whether the health probe mode is configured in the `LoadBalancerProfile` property of your cluster.
 
     ```azurecli
     export RESOURCE_GROUP="aks-rg"
@@ -55,7 +55,7 @@ To troubleshoot these problems, follow these steps:
     az aks show --resource-group $RESOURCE_GROUP --name $AKS_CLUSTER_NAME --query "networkProfile.loadBalancerProfile"
     ```
 
-    Results after checking the resource provider frontend log.
+    Example output of the `az aks show` command showing the configured load balancer health probe mode.
 
     <!-- expected_similarity=0.3 -->
 
@@ -76,8 +76,11 @@ To troubleshoot these problems, follow these steps:
       "managedOutboundIPv6": null
     }
     ```
+    > [!NOTE]
+    > If `clusterServiceLoadBalancerHealthProbeMode` is absent, no health probe mode is explicitly configured in the `LoadBalancerProfile`.
 
-1. Check the cloud provider configuration. In modern AKS clusters, the cloud provider configuration is managed internally and the `ccp` namespace doesn't exist. Instead, check for cloud provider related resources and verify the cloud-node-manager pods are running properly. Run the following commands.
+
+1. Check the cloud provider configuration. In modern AKS clusters, the cloud provider configuration is managed internally and the `ccp` namespace doesn't exist. Instead, check for cloud provider related resources and verify the `cloud-node-manager` pods are running properly. Run the following commands.
 
     ```bash
     # Check for cloud provider related ConfigMaps in kube-system
@@ -99,14 +102,18 @@ To troubleshoot these problems, follow these steps:
     
     cloud-node-manager-rfb2w                        2/2     Running   0          16m
     ```
+    > [!NOTE]
+    > After you enable Shared mode, reconciliation happens asynchronously. Allow time for it to complete before treating a missing `health-probe-proxy` sidecar or missing shared probe as a failure.
+    >
+    > In ServiceNodePort mode, the `health-probe-proxy` sidecar isn't deployed, and pods show `READY 1/1`.
 
-1. Check the chart or overlay daemonset cloud-node-manager to see if the health-probe-proxy sidecar container is enabled. Use the `kubectl get ds` command to view the daemonset. Run the following commands.
+1. Check the chart or overlay daemonset `cloud-node-manager` to see if the `health-probe-proxy` sidecar container is enabled. Use the `kubectl get ds` command to view the daemonset. Run the following commands.
 
     ```shell
     kubectl get ds -n kube-system cloud-node-manager -o yaml
     ```
     
-    Results after checking the cloud-node-manager daemonset.
+    Results after checking the `cloud-node-manager` daemonset.
 
     <!-- expected_similarity=0.3 -->
 
@@ -127,6 +134,40 @@ To troubleshoot these problems, follow these steps:
             image: mcr.microsoft.com/oss/kubernetes/azure-health-probe-proxy:xxxxxxxx
           ...
     ```
+
+1. Validate the Azure Load Balancer health probe for Shared mode.
+
+   Get the node resource group and list the load balancers in that resource group:
+
+   ```bash
+   NODE_RG=$(az aks show --resource-group $RESOURCE_GROUP --name $AKS_CLUSTER_NAME --query nodeResourceGroup -o tsv)
+   az network lb list --resource-group $NODE_RG --query "[].name" -o table
+   ```
+
+   For a public Standard Load Balancer, AKS typically names the cluster load balancer `kubernetes`. Set `LB_NAME` to the cluster load balancer name shown in the output if it differs:
+
+   ```bash
+   LB_NAME=kubernetes
+   ```
+
+   Confirm that the shared probe exists on the cluster load balancer:
+
+   ```bash
+   az network lb probe list --resource-group $NODE_RG --lb-name $LB_NAME -o table
+   ```
+
+   Expected: A probe named `cluster-service-shared-health-probe`, using protocol `Http` on port `10356`, with the request path `/healthz`.
+
+   Confirm that the load-balancing rules use the shared probe:
+
+   ```bash
+   az network lb rule list --resource-group $NODE_RG --lb-name $LB_NAME --query "[].{name:name,frontendPort:frontendPort,probe:probe.id}" -o table
+   ```
+    Expected: the rules for Services with `externalTrafficPolicy: Cluster` reference `cluster-service-shared-health-probe`.
+
+    > [!NOTE]
+    > In ServiceNodePort mode, each Service with `externalTrafficPolicy: Cluster` has its own health probe that targets that Service's NodePort.
+
 
 ## Cause 1: The health probe mode isn't set to Shared or ServiceNodePort
 
@@ -191,11 +232,14 @@ Use Kubernetes v1.28.0 or a later version when creating or updating your cluster
 
 ## Known issues 
 
-For Windows, the kube-proxy component doesn't start until you create the first non-high-performance computing (HPC) pod in a node. This issue affects the health probe mode feature and causes the load balancer to report unhealthy nodes. It will be fixed in a future update.
+For Windows, the kube-proxy component doesn't start until you create the first non-high-performance computing (HPC) pod in a node. This issue affects the health probe mode feature and causes the load balancer to report unhealthy nodes. It's fixed in a future update.
 
 ## How to enable the health probe mode feature by using Azure CLI
 
 To enable the health probe mode feature, run one of the following commands.
+
+> [!NOTE]
+> The `--cluster-service-load-balancer-health-probe-mode` parameter requires the `aks-preview` Azure CLI extension. For prerequisites and setup details, see [Shared Health probes](/azure/aks/shared-health-probes).
 
 - Enable `ServiceNodePort` health probe mode (default) for a cluster.
 
@@ -210,12 +254,12 @@ Results after enabling `ServiceNodePort` health probe mode
 ```output
 {
   "name": "aks-cluster",
-  "location": "eastus2",
+  "location": "westeurope",
   "resourceGroup": "aks-rg",
-  "kubernetesVersion": "1.28.x",
+  "kubernetesVersion": "1.37.x",
   "provisioningState": "Succeeded",
   "loadBalancerProfile": {
-    "clusterServiceLoadBalancerHealthProbeMode": "ServiceNodePort",
+    "clusterServiceLoadBalancerHealthProbeMode": "Servicenodeport",
     ...
   },
   ...
@@ -235,9 +279,9 @@ Results after enabling `Shared` health probe mode
 ```output
 {
   "name": "MyAksCluster",
-  "location": "eastus2",
+  "location": "westeurope",
   "resourceGroup": "MyAksResourceGroup",
-  "kubernetesVersion": "1.28.x",
+  "kubernetesVersion": "1.37.x",
   "provisioningState": "Succeeded",
   "loadBalancerProfile": {
     "clusterServiceLoadBalancerHealthProbeMode": "Shared",
