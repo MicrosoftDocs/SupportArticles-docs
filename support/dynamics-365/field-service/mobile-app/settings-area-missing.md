@@ -2,10 +2,12 @@
 title: Settings Area Is Missing from the Field Service Mobile App Module
 description: Provides a resolution for the missing Settings area in the Dynamics 365 Field Service mobile app.
 ms.reviewer: jobaker, v-wendysmith, v-shaywood
-ms.date: 01/29/2026
+ms.date: 12/16/2026
 ms.custom: sap:Mobile application\Issues with performance
 ---
 # Settings area is missing in the Field Service Mobile app module navigation
+
+## Summary
 
 This article provides a resolution for enabling the **Settings** area in the Field Service Mobile app module navigation pane.
 
@@ -15,9 +17,9 @@ The Field Service Mobile app module doesn't show the **Settings** area, blocking
 
 ## Cause
 
-The new mobile experience **Settings** toggle is available through a new navigation area that comes with the default Field Service Mobile app module. Users need *write* permissions on the `FieldServiceSetting` entity to access this area. Default security roles like System Admin or Field Service Admin have that permission automatically. However, if customizations are made on the sitemap of the out-of-box Field Service Mobile app module, the **Settings** area might not show in some cases.
+The new mobile experience **Settings** toggle is available through a new navigation area that comes with the default Field Service Mobile app module. Users need *write* permissions on the `FieldServiceSetting` entity to access this area. Default security roles like System Admin or Field Service Admin have that permission automatically. However, if you customize the sitemap of the default Field Service Mobile app module, the **Settings** area might not show in some cases.
 
-## Resolution
+## Solution
 
 First, check whether the sitemap area exists on the default Field Service Mobile solution layer but a customization layer overrides it:
 

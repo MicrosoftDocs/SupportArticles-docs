@@ -2,10 +2,12 @@
 title: Can't create or save records due to address geocoding mapping service degradation
 description: Provides a workaround to resolve issues with saving records during service degradation of the Geo Code API in Dynamics 365 Field Service.
 ms.reviewer: jasonshotts, v-wendysmith
-ms.date: 01/13/2026
+ms.date: 12/15/2026
 ms.custom: sap:Administration
 ---
 # Can't create or save records due to service degradation of the address geocoding mapping service
+
+## Summary
 
 This article provides a workaround for users or administrators to solve issues with saving records in Microsoft Dynamics 365 Field Service in rare cases where the mapping provider faces service degradation.
 
@@ -17,7 +19,7 @@ Users can't save records, such as work orders, accounts, contacts, or system use
 
 The issue comes from service degradation in the location APIs that the [Universal Resource Scheduling](/dynamics365/field-service/universal-resource-scheduling-for-field-service) solution uses to get the latitude and longitude information for addresses.
 
-## Workaround
+## Solution
 
 As a user, try saving the record again to ensure it's not a temporary issue.
 
@@ -31,6 +33,6 @@ As an administrator:
 
 - If your organization uses custom apps that call the location APIs directly from any of their processes, adjust the processes to stop calling them until the service degradation is resolved.
 
-## More information
+## Related information
 
 [Enable location and map settings](/dynamics365/field-service/field-service-maps-address-locations)

@@ -7,6 +7,8 @@ ms.custom: sap:Mobile Application\Application is throwing errors
 ---
 # The Field Service mobile app fails to start due to permission or privilege issues
 
+## Summary
+
 This article provides a resolution for the "Principal user is missing privilege" error that occurs when the Field Service mobile app fails to start.
 
 ## Symptoms
@@ -19,7 +21,7 @@ The [Dynamics 365 Field Service mobile app](/dynamics365/field-service/mobile/ov
 
 The [new user experience in the Dynamics 365 Field Service mobile app](/dynamics365/field-service/mobile/do-work-newux) requires certain privileges in the users' security roles.
 
-## Resolution
+## Solution
 
 The system automatically adds the necessary privileges to all default security roles. However, if your organization uses custom security roles, you need to [edit the security roles](/power-platform/admin/create-edit-security-role#edit-a-security-role) to add the following [table privileges](/power-platform/admin/security-roles-privileges#table-privileges):
 
