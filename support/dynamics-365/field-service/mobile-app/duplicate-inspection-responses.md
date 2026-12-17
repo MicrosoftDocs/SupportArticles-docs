@@ -2,10 +2,12 @@
 title: Duplicated inspection responses
 description: Reviews the audit log and offline profile filters to prevent duplicated inspection responses in Microsoft Dynamics 365 Field Service.
 ms.reviewer: jobaker, v-wendysmith, v-shaywood
-ms.date: 01/29/2026
+ms.date: 12/16/2026
 ms.custom: sap:Mobile application\Issues completing inspections
 ---
 # Duplicated inspection responses in Dynamics 365 Field Service
+
+## Summary
 
 Due to the current design of the [inspection feature](/dynamics365/field-service/inspections) and offline functionality, some scenarios can create duplicate inspection responses in Microsoft Dynamics 365 Field Service.
 
@@ -13,13 +15,13 @@ Due to the current design of the [inspection feature](/dynamics365/field-service
 
 When you open a work order service task with an associated inspection for the first time, the system automatically creates an inspection response record. In some cases, the system creates a duplicate inspection response. Users might report that their answers to inspection questions are cleared. This problem happens because the new inspection response replaces the previous one.
 
-## Resolution
+## Solution
 
-Administrators can review the audit log of the work order service task to check if the associated inspection response is created twice. 
+Administrators can review the audit log of the work order service task to check if the associated inspection response is created twice.
 
 ### In offline scenarios
 
-The default offline profile has filters to download all work order service tasks and inspection responses. If you change the filter of the offline profile, some tasks might fail to download. Therefore, when you open a work order service task record while the device is offline, the associated inspection response can't be found. The system assumes that an inspection response doesn't exist and creates a new one. 
+The default offline profile has filters to download all work order service tasks and inspection responses. If you change the filter of the offline profile, some tasks might fail to download. Therefore, when you open a work order service task record while the device is offline, the associated inspection response can't be found. The system assumes that an inspection response doesn't exist and creates a new one.
 
 To resolve the issue, review the filters of your custom offline profile to download all required records. For more information, see [Configure offline capabilities](/dynamics365/field-service/mobile/set-up-offline-profile).
 

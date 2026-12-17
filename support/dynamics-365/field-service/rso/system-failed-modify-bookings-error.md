@@ -2,10 +2,12 @@
 title: Optimization request fails to modify some bookings
 description: Resolves issues with optimization requests in the Resource Scheduling Optimization add-in for Dynamics 365 Field Service.
 ms.reviewer: anclear, v-wendysmith
-ms.date: 01/13/2026
+ms.date: 12/16/2026
 ms.custom: sap:Resource Scheduling Optimization
 ---
 # An optimization request fails to modify some bookings
+
+## Summary
 
 This article helps administrators troubleshoot optimization requests in the [Resource Scheduling Optimization add-in](/dynamics365/field-service/rso-overview) for Microsoft Dynamics 365 Field Service.
 
@@ -21,7 +23,7 @@ The optimization request can fail in the following scenarios:
 - A workflow or plug-in updates the same bookings during a Resource Scheduling Optimization run. Resource Scheduling Optimization won't overwrite the changes made by other system logic.
 - Multiple Resource Scheduling Optimization schedules share the same resources and run at the same time. If schedules include overlapping resources, requirements, and bookings, a later schedule is cancelled with a status of blocked.
 
-## Resolution
+## Solution
 
 For analysis and troubleshooting, check the following options:
 
