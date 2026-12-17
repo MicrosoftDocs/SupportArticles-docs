@@ -62,7 +62,8 @@ To resolve this issue, follow these steps:
     $folder = $_.FolderPath
     $identity = "$($_.SourceDatabase):$folder"
     Remove-MailboxFolderPermission -Identity $identity -User <SID-or-User> -Confirm:$false
-   }```
+   }
+   ```
 
    Replace `mailboxIdentity` with the mailbox name and `SID-or-User` with the user’s SID or UPN.
 
