@@ -198,7 +198,7 @@ The following best practices can help you avoid OOMKill events in the future.
 
 ### Validate and set resource limits
 
-Review and set appropriate [resource requests and limits](/azure/aks developer-best-practices-resource-management#define-pod-resource-requests-and-limits) for all application pods. Use `kubectl top` and `cgroup` stats to validate memory usage.
+Review and set appropriate [resource requests and limits](/azure/aks/developer-best-practices-resource-management#define-pod-resource-requests-and-limits) for all application pods. Use `kubectl top` and `cgroup` stats to validate memory usage.
 
 ### Set up system and user node pools
 
