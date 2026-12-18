@@ -50,11 +50,11 @@ If you're an email administrator in the recipient's organization, follow these s
 
 4. If the issue is limited to a specific recipient who has an on-premises user mailbox in an Exchange hybrid environment, and your organization uses directory sync to push changes to Microsoft Entra ID, reset the SMTP proxy address of the recipient's mailbox. To reset, change the proxy address to a temporary address, and then revert it to the original proxy address.
 
-   [!NOTE]
-  > When you make changes to the on-premises mailbox, allow up to 24 hours for directory-based edge blocking to fully update.
+   > [!NOTE]
+   > When you make changes to the on-premises mailbox, allow up to 24 hours for directory-based edge blocking to fully update.
 
 5. If the issue is limited to a specific recipient that's an on-premises mail-enabled public folder in an Exchange hybrid environment, verify that the folder is synced to Exchange Online. If the folder doesn't appear in Exchange Online, use the [Sync-ModernMailPublicFolder](https://techcommunity.microsoft.com/t5/exchange-team-blog/announcing-public-folder-migration-scripts-with-modern/ba-p/3382800) PowerShell script to copy your on-premises mail-enabled public folders to Exchange Online.
 6. If the issue is limited to a specific recipient that's an on-premises dynamic distribution group in an Exchange hybrid environment, create a mail contact in Exchange Online that has the same external email address as the dynamic distribution group. An on-premises dynamic distribution group in a hybrid environment can't be synced to Exchange Online.
 
-[!NOTE]
+> [!NOTE]
 > When you set up an Exchange environment, we recommend that you temporarily set the accepted domain type to **Internal Relay**. After you add all intended recipients to Exchange Online and they are fully replicated, change the domain type to **Authoritative** to block all messages to recipient SMTP addresses that aren't in Exchange Online.

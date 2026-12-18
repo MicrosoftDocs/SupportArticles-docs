@@ -362,7 +362,7 @@ Before you contact Microsoft Support, you can gather the following information a
   ```powershell
   Get-ClusterLog -Destination \<path>
   Test-Cluster
-  ``
+  ```
 
 - **Disk/physical mapping:** Record the results of the following commands:
 

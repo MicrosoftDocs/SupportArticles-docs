@@ -29,9 +29,11 @@ landingContent:
             url: administration/date-window-fields-missing.md
           - text: Entity record texts have duplicated numbers
             url: administration/entity-names-duplicated-numbers.md
+          - text: Field Service update or solution import fails
+            url: administration/field-service-update-fails.md
           - text: '"The user has not been assigned any roles" error'
             url: administration/user-has-no-roles.md
-          - text: Troubleshoot issues with Dynamics 365 Field Service settings
+          - text: Troubleshoot Field Service settings issues
             url: administration/settings-troubleshooting.md
   
   # Card
@@ -109,6 +111,8 @@ landingContent:
         links:
           - text: Can't delete record because of a restrict-delete relationships
             url: customization/restrict-delete-relationships.md
+          - text: Fix script errors on Field Service forms
+            url: customization/form-script-errors.md
           - text: Forms show an error about being read-only
             url: customization/forms-record-read-only-error.md
 
