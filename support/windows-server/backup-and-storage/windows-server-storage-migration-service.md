@@ -105,7 +105,7 @@ The following sections detail the most common failure modes and provide step-by-
 
     ```console
     reg add "HKLM\SYSTEM\CurrentControlSet\Control\FileSystem" /v LongPathsEnabled /t REG_DWORD /d 1 /f
-        ```     
+    ```
 
     Restart required.
     1. Use Get-ChildItem -Path <Path> -Recurse | Where-Object { $_.Name -match "[<>:/\\|?\*]" } in PowerShell to detect invalid file/folder names.

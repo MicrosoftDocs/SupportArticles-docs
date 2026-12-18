@@ -232,7 +232,7 @@ On the server that's showing as "Appears offline" in the portal, look at event I
 
     ```powershell
     Reset-AzStorageSyncServerCertificate -ResourceGroupName <string> -StorageSyncServiceName <string>
-      ```
+    ```
 
 - If the Telemetry event log is empty, it means the event log is more than likely corrupted. 
 

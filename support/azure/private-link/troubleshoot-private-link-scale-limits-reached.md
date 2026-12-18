@@ -450,7 +450,7 @@ az network private-link-service list \
 
 2. Add a new front-end IP configuration to the load balancer.
 
- [!IMPORTANT]
+> [!IMPORTANT]
 > The following commands are all write operations that require your approval before you can run them. It adds a new front-end IP configuration to the standard load balancer. Select a private IP in the load balancer's subnet that isn't already in use, or attach an existing public IP. Adding a front-end IP doesn't affect existing front-ends or workloads.
 
 Run the following commands in Azure CLI:
@@ -478,7 +478,7 @@ az network lb frontend-ip create \
 
 3. Create the new Private Link Service that's bound to the new front-end IP.
 
- [!IMPORTANT]
+> [!IMPORTANT]
 > The following commands are all write operations that require your approval before you can run them. They create the Private Link Service that's bound to the distinct front-end IP that's added in step 2. The Network Address Translation (NAT) subnet must have `privateLinkServiceNetworkPolicies` disabled.
 
 Run the following commands in Azure CLI:
