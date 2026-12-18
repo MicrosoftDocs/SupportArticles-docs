@@ -34,7 +34,7 @@ This behavior is expected if the following conditions are true:
 - Outlook is connected to a newer version of Microsoft Exchange Server that hosts mailboxes and calendars.
 - The working hours of the client and the mailbox are in the same time zone.
 Outlook cannot yet handle all the new elements that are used by newer versions of Exchange Server. These elements include WeekDays, WeekendDays, and AllDays.
-For more information about the new elements in Exchange Server, see [DaysOfWeek Enumeration](/previous-versions/office/developer/exchange-server-2010/ff343675(v=exchg.140).
+For more information about the new elements in Exchange Server, see [DaysOfWeek Enumeration](/previous-versions/office/developer/exchange-server-2010/ff343675(v=exchg.140)).
 
 ## Status
 
