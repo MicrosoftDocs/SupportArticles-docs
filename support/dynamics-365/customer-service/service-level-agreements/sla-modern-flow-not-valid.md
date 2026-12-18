@@ -1,14 +1,16 @@
 ---
-title: SLA modern flow is not valid for ExecuteWorkflow error
-description: Provides a resolution for the Modern flow is not valid for ExecuteWorkflow error.
-ms.reviewer: sdas, ankugupta
-ms.author: sdas
-ms.date: 01/22/2024
+title: SLA Modern Flow is Not Valid for ExecuteWorkflow Error
+description: Fix the "Modern flow is not valid for ExecuteWorkflow" error when an SLA flow runs in Dynamics 365 Customer Service. Turn the flow off and on to restore it.
+ms.reviewer: sdas, souravbihani, parthparikh
+ms.date: 12/18/2026
+ai-usage: ai-assisted
 ms.custom: sap:Service Level Agreements\Issue related to SLA flow
 ---
-# "Modern flow is not valid for ExecuteWorkflow" error
+# "Modern flow is not valid for ExecuteWorkflow" error in an SLA flow
 
-This article provides a resolution for the issue where you receive the "Modern flow is not valid for ExecuteWorkflow" error when running a service-level agreement (SLA) modern flow.
+## Summary
+
+The "Modern flow is not valid for ExecuteWorkflow" error occurs when an SLA modern flow in Dynamics 365 Customer Service fails because the callback registrations are missing from the flow. This article explains how to identify the affected flow by using the flow ID in the error message, turn the flow off and then on in Power Automate, and verify that the error no longer occurs. It also helps you distinguish this error from related SLA flow errors so that you don't make unnecessary changes to your SLA configuration.
 
 ## Symptoms
 
@@ -24,7 +26,25 @@ This issue occurs because the callback registrations are missing from the flow.
 
 To solve this issue, turn off and then turn on the SLA modern flow.
 
-Here are the steps to turn off or turn on a flow:
+### Before you turn the flow off and on
+
+Complete the following checks before you change the flow:
+
+- Confirm that you're in the environment where the error occurred.
+- Identify the flow by the ID in the error message. Apply the following recovery only to that flow.
+- If the affected flow is an SLA action flow or **SLAInstanceMonitoringWarningAndExpiryFlow**, ensure the user who turns the flow off and on has SLA KPI privileges at a global level for `prvReadSLAKPIInstance` and `prvWriteSLAKPIInstance`.
+
+### Check related SLA flow errors
+
+A disabled **SLAInstanceMonitoringWarningAndExpiryFlow** doesn't prevent KPI instance creation. However, an invalid or inactive action flow on the SLA item can cause the operation that creates or updates the instance to fail. If no instance is created, review the action-flow error rather than assuming that the monitoring flow caused the failure. To check for missing-instances, see [An SLA KPI instance isn't created on the entity](sla-kpi-instance-not-created-entity.md).
+
+For **Workflow must be in Published state**, see [SLA workflow must be in Published state error](sla-workflow-published-state-error.md).
+
+A disabled or unlicensed flow owner can also cause an SLA flow operation to fail. For **Disabled users cannot access the system**, see [Disabled users cannot access the system error](sla-users-cannot-access-system.md).
+
+### Turn off and turn on the flow
+
+Follow these steps to turn off or turn on a flow:
 
 1. Sign in to [Power Automate](https://make.powerautomate.com/) as a user who has the permissions to edit a flow.
 
@@ -44,7 +64,7 @@ Here are the steps to turn off or turn on a flow:
 
     :::image type="content" source="media/sla-modern-flow-not-valid/cloud-flows.png" alt-text="Screenshot shows the Cloud flows option in the left menu." border="false":::
 
-6. To get the affected flow name, initiate an Open Data Protocol (OData) call using the affected flow ID from the error, and then search the flow name in Power Automate.
+6. To get the affected flow name, initiate an Open Data Protocol (OData) call by using the affected flow ID from the error, and then search the flow name in Power Automate.
 
    `<organization_url>/api/data/v9.1/workflows(<modern_flow_id_visible_in_error>)`
 
@@ -64,4 +84,19 @@ Here are the steps to turn off or turn on a flow:
 
     :::image type="content" source="media/sla-modern-flow-not-valid/turn-on-turn-off-cloud-flow.png" alt-text="Screenshot shows how to turn off or turn on a flow." border="false":::
 
-If this resolution doesn't work, contact [Microsoft Support](https://dynamics.microsoft.com/support/) for further assistance.
+### Verify recovery
+
+1. Confirm that the affected flow is turned on. If turning it on fails, record the activation error and review any connection errors shown in Power Automate.
+1. Reproduce the operation that originally failed by using a test record, and confirm that the **Modern flow is not valid for ExecuteWorkflow** error no longer occurs.
+1. Review the affected flow's run history to determine whether the operation completed. If the flow runs but an action fails, investigate that action's error separately from the callback-registration error.
+
+### Don't delete or recreate generated SLA flows
+
+Don't delete or recreate generated SLA flows as a generic recovery step. The SLA configuration guidance recommends preserving the predefined flow structure. For more information, see [Configure actions for the SLA item](/dynamics365/customer-service/administer/define-service-level-agreements#configure-actions-for-the-sla-item).
+
+If this resolution doesn't work, contact [Microsoft Support](https://dynamics.microsoft.com/support/) for further assistance. Include the environment, affected flow ID, exact error, and the result of the recovery steps.
+
+## Related content
+
+- [Troubleshoot Dynamics 365 Customer Service issues](/dynamics365/customer-service/troubleshoot-sla-issues#service-level-agreements-slas)
+- [An SLA isn't applied to a case in Dynamics 365 Customer Service](sla-not-getting-applied.md)
