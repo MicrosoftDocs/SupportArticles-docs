@@ -22,7 +22,7 @@ ms.reviewer: vivepai, ninob
 Beginning in Exchange Online PowerShell module version 3.7.0, Microsoft is implementing Web Account Manager (WAM) as the default authentication broker for user authentication. Although WAM offers improved security and a streamlined user experience, it might cause compatibility challenges in some situations. This article discusses these situations and provides workarounds for them.
 
 > [!NOTE]
-> Although you can use the **DisableWAM** switch together with the [Connect-ExchangeOnline](/powershell/module/exchangepowershell/connect-exchangeonline) command to disable WAM when you connect to Exchange Online PowerShell, you should use this option only as a temporary method. If you require assistance to resolve issues without having to disable WAM, contact Microsoft Support at [exo_wamissue@service.microsoft.com](mailto:exo_wamissue@service.microsoft.com).
+> Although you can use the **DisableWAM** switch together with the [Connect-ExchangeOnline](/powershell/module/exchangepowershell/connect-exchangeonline) command to disable WAM when you connect to Exchange Online PowerShell, you should use this option only as a temporary method. If you require assistance to resolve issues without having to disable WAM, contact Microsoft Support. Read more (https://learn.microsoft.com/en-us/microsoft-365/admin/get-help-support?view=o365-worldwide)
 
 ## Scenario: Using the RunAs option
 
@@ -62,7 +62,7 @@ WAM might not correctly populate all the required claims in GDAP flows, especial
 
 Disable WAM temporarily to connect to Exchange Online PowerShell in GDAP flows.
 
-Collect diagnostic logs by using the -EnableErrorReporting parameter together with the `Connect-ExchangeOnline` PowerShell command, and send the logs to [exo_wamissue@service.microsoft.com](mailto:exo_wamissue@service.microsoft.com).
+Collect diagnostic logs by using the -EnableErrorReporting parameter together with the `Connect-ExchangeOnline` PowerShell command, and reach out to MS support. Read more (https://learn.microsoft.com/en-us/microsoft-365/admin/get-help-support?view=o365-worldwide)
 
 ## Scenario: Using Windows Task Scheduler
 
