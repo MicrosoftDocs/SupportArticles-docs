@@ -18,7 +18,7 @@ You experience one or more of the following issues when you work with Field Serv
 
 - Plug-ins and system jobs fail after a solution update, and you see the following error:
 
-  > The last Field Service solution upgrade didn't successfully complete. Retry the upgrade. If the upgrade isn't successful, contact Microsoft Support.
+  > The last Field Service solution upgrade did not successfully complete. Please retry the upgrade. If unsuccessful, contact Microsoft Support.
 
 - You change a value on the [**Field Service Settings** page](/dynamics365/field-service/configure-default-settings), but the new value doesn't apply.
 
