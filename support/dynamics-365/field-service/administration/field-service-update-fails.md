@@ -24,9 +24,9 @@ You experience one or more of the following problems:
 - A missing dependency error appears when you import, update, or remove a Field Service solution.
 - Solution Health Hub reports the following message:
 
-  > The most recent Field Service upgrade didn't complete successfully. Retry the upgrade. Contact support if unsuccessful.
+  > The most recent Field Service upgrade did not complete successfully. Retry the upgrade. Contact support if unsuccessful.
 
-- Plug-ins and system jobs fail after the update with the error "The last Field Service solution upgrade didn't successfully complete." Learn more in [Troubleshoot Dynamics 365 Field Service settings issues](settings-troubleshooting.md#fix-the-last-field-service-solution-upgrade-did-not-successfully-complete-error).
+- Plug-ins and system jobs fail after the update with the error "The last Field Service solution upgrade did not successfully complete." Learn more in [Troubleshoot Dynamics 365 Field Service settings issues](settings-troubleshooting.md#fix-the-last-field-service-solution-upgrade-did-not-successfully-complete-error).
 
 ## Find the error details
 
@@ -53,11 +53,11 @@ Field Service processes that are assigned to disabled users can cause upgrades t
 
 The update fails with the following error:
 
-> There are some processes in a deactivated state. Reactivate all processes associated with the FieldService and MicrosoftDynamicsScheduling solutions.
+> There are some processes in a deactivated state. Please reactivate all processes associated with the FieldService and MicrosoftDynamicsScheduling solutions.
 
 Solution Health Hub might also report the following message:
 
-> Some Field Service processes are deactivated. Field Service doesn't work correctly when processes aren't active. Reactivate them all.
+> Some Field Service processes are deactivated. Field Service will not work correctly when processes are not active. Please reactivate them all.
 
 ### Solution
 
@@ -69,7 +69,7 @@ Solution Health Hub might also report the following message:
 
 Disabled Field Service plug-in steps can cause errors during or after the update. Solution Health Hub reports the following message:
 
-> Some Field Service Sdk Message Processing Steps are deactivated. Field Service doesn't work correctly when Sdk Message Processing Steps aren't active. Reactivate them all.
+> Some Field Service Sdk Message Processing Steps are deactivated. Field Service will not work correctly when Sdk Message Processing Steps are not active. Please reactivate them all.
 
 ### Solution
 

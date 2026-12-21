@@ -23,9 +23,9 @@ When you open or save a Field Service form, such as a work order, booking, accou
 - Fields, buttons, or calculations that Field Service normally handles on the form don't work.
 - Solution Health Hub reports one of the following messages:
 
-  > There are forms where the Field Service Libraries are missing. This condition causes functional errors when using the form. Ensure the Field Service libraries are present on these forms.
+  > There are forms where the Field Service Libraries are missing. This will lead to functional errors when using the form. Make sure the Field Service libraries are present on these forms.
 
-  > There are forms where the Field Service event handlers are missing some properties. This condition causes functional errors when using the form. Ensure the Field Service event handlers on these forms have the `Pass Execution Context` property enabled.
+  > There are forms where the Field Service event handlers are missing some properties. This will lead to functional errors when using the form. Make sure the Field Service event handlers on these forms have the `Pass Execution Context` property enabled.
 
 ## Before you start
 
