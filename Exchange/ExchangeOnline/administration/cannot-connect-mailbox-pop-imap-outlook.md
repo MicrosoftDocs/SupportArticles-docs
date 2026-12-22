@@ -26,21 +26,7 @@ If you disable Basic authentication, and you're trying to configure an Outlook p
 
 > _There is no plan for Outlook clients to support OAuth for POP and IMAP, but Outlook can connect use MAPI/HTTP (Windows clients) and EWS (Outlook for Mac)._
 
-If you're using POP/IMAP and SMTP for an Exchange Online account in Outlook, you must enable Basic authentication for these protocols (until it's permanently deprecated in October 1). To do so, disable [Microsoft Entra security defaults](/azure/active-directory/fundamentals/concept-fundamentals-security-defaults) if they're enabled.
-
-## Enable Basic authentication for POP and IMAP protocols
-
-If you previously disabled Basic authentication for POP or IMAP by using an Exchange Online authentication policy, you can change the policy to allow these protocols. To re-enable Basic authentication for these protocols, run the following PowerShell command:
-
-```powershell
-Set-AuthenticationPolicy -Identity <Policy Name> -AllowBasicAuthPop -AllowBasicAuthImap -AllowBasicAuthSmtp
-```
-
-Then, you can either wait for the token to be refreshed after it expires, or run the following command to force it to refresh immediately:
-
-```powershell
-Set-User -Identity <user account> -STSRefreshTokensValidFrom $([System.DateTime]::UtcNow)
-```
+Basic authentication for POP and IMAP is permanently disabled in Exchange Online, and it can't be re-enabled by admins or Microsoft support. Because Outlook doesn't support OAuth for POP or IMAP, add the mailbox to Outlook as an Exchange account instead. Outlook then connects by using MAPI/HTTP (Windows clients) or EWS (Outlook for Mac).
 
 ## Enable the SMTP protocol
 
