@@ -6,7 +6,7 @@ author: kaushika-msft
 ms.author: kaushika
 ms.service: azure-file-storage
 ms.topic: troubleshooting
-ms.date: 11/09/2026
+ms.date: 12/18/2026
 ms.custom: sap:File Sync, devx-track-azurepowershell
 ms.reviewer: v-weizhu, vritikanaik, khdownie, guptasonia
 ai-usage: ai-assisted
@@ -26,6 +26,9 @@ Changes you make to the Azure file share by using the Azure portal or SMB aren't
 To detect changes to the Azure file share, Azure File Sync has a scheduled job called *a change detection job*. A change detection job enumerates every file in the file share, and then compares it to the sync version for that file. When the change detection job determines that files changed, Azure File Sync initiates a sync session. The change detection job runs every 24 hours. Because the change detection job works by enumerating every file in the Azure file share, change detection takes longer in larger namespaces than in smaller namespaces. For large namespaces, it might take longer than 24 hours to determine which files changed.
 
 To immediately sync files that you change in the Azure file share, use the [`Invoke-AzStorageSyncChangeDetection`](/powershell/module/az.storagesync/invoke-azstoragesyncchangedetection) PowerShell cmdlet to manually initiate the detection of changes in the Azure file share. This cmdlet is intended for scenarios where some type of automated process is making changes in the Azure file share or an administrator makes the changes (like moving files and directories into the share). For end user changes, install the Azure File Sync agent in an IaaS VM and have end users access the file share through the IaaS VM. This way all changes quickly sync to other agents without the need to use the `Invoke-AzStorageSyncChangeDetection` cmdlet.
+
+> [!IMPORTANT]
+> If you use AzCopy to copy data into an Azure file share that's a cloud endpoint in a sync group, use the latest version of AzCopy.
 
 Microsoft is exploring adding change detection for an Azure file share similar to USN for volumes on Windows Server. Help prioritize this feature for future development by voting for it at [Azure Community Feedback](https://feedback.azure.com/d365community/idea/26f8aa9d-3725-ec11-b6e6-000d3a4f0f84).
 
