@@ -34,7 +34,7 @@ The following regions and zones currently have capacity constraints:
 | **Physical zone 2** in **_Spain Central_** | Basic, Standard, and Premium | - You can't deploy a new Azure Firewall in zone 2. </br></br>Estimated date available: December 31, 2026 | Deploy a new Azure Firewall to the remaining availability zones or use a different region. To configure an existing firewall, see [How can I configure availability zones after deployment?](/azure/firewall/firewall-faq#how-can-i-configure-availability-zones-after-deployment) |
 | **Physical zone 3** in **_US Gov Virginia_** | Basic and Standard | - Zonal deployments are blocked in physical zone 3 in US Gov Virginia. </br></br>- You must manually select available zones for successful deployment, creating a suboptimal deployment experience. | Select zones 1 and 2 for zonal deployments or use a different region. |
 | **Physical zone 2** in **_West US 2_** | Basic, Standard, and Premium | - You can't deploy a new Azure Firewall in zone 2. | Deploy a new Azure Firewall to the remaining availability zones or use a different region. To configure an existing firewall, see [How can I configure availability zones after deployment?](/azure/firewall/firewall-faq#how-can-i-configure-availability-zones-after-deployment) |
-| **Physical zone 1, 2, 3** in **Qatar Central** | Basic, Standard, and Premium | - New Azure Firewall deployments are blocked.</br></br>Estimated date available: February, 2027 | Deploy a new Azure Firewall in a different region. |
+| **Qatar Central** | Basic, Standard, and Premium | - New Azure Firewall deployments are blocked.</br></br>Estimated date available: February, 2027 | Deploy a new Azure Firewall in a different region. |
 | **East US** |Standard| New Azure Firewall Standard deployments are blocked.| Deploy a new Azure Firewall in a different region. |
 | **Italy North** | Basic, Standard, and Premium | New Azure Firewall deployments are blocked. | Deploy a new Azure Firewall in a different region. |
 | **Japan East** | Basic, Standard, and Premium | New Azure Firewall deployments are blocked in all availability zones. | Deploy a new Azure Firewall in a different region. |
@@ -43,6 +43,7 @@ The following regions and zones currently have capacity constraints:
 | **West India** | Standard | New Azure Firewall Standard deployments are blocked. | Deploy a new Azure Firewall in a different region. |
 | **West India** | Basic and Premium | New Azure Firewall Basic and Premium deployments are expected to be blocked in the near future. Plan your capacity requirements accordingly. | Deploy a new Azure Firewall in a different region. |
 | **Norway East** |Basic, Standard, and Premium| New Azure Firewall deployments are temporarily blocked. |Deploy a new Azure Firewall in a different region. |
+| **Sweden Central** |Basic, Standard, and Premium| New Azure Firewall deployments are blocked. |Deploy a new Azure Firewall in a different region. |
 
 
 > [!WARNING]
