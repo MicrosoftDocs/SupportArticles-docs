@@ -1,13 +1,18 @@
 ---
-title: Troubleshoot the VMExtensionError_K8SDownloadTimeout error message
-description: Fix the VMExtensionError_K8SDownloadTimeout error in AKS. Learn how to resolve Kubernetes binary download timeouts and successfully create or deploy your AKS cluster.
-ms.date: 04/27/2026
-ms.reviewer: rissing, chiragpa, erbookbi, v-leedennis, jovieir, mariusbutuc
+title: Troubleshoot the VMExtensionError_K8SDownloadTimeout error message in AKS
+description: Fix the VMExtensionError_K8SDownloadTimeout error in AKS. Learn how to resolve Kubernetes binary download timeouts and create or deploy your AKS cluster.
+ms.date: 12/22/2026
+ms.topic: troubleshooting
+manager: dcscontentpm
+author: kaushika-msft
+ms.author: kaushika
+ms.reviewer: rissing, chiragpa, erbookbi, v-leedennis, jovieir, mariusbutuc, kaushika
 ms.service: azure-kubernetes-service
 #Customer intent: As an Azure Kubernetes user, I want to troubleshoot the VMExtensionError_K8SDownloadTimeout error so that I can successfully start or create and deploy an Azure Kubernetes Service (AKS) cluster.
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
+ai-usage: ai-assisted
 ---
-# Troubleshoot the VMExtensionError_K8SDownloadTimeout error in Azure Kubernetes Service
+# Troubleshoot the "VMExtensionError_K8SDownloadTimeout" error message in Azure Kubernetes Service
 
 ## Summary
 
@@ -15,14 +20,12 @@ This article explains how to identify and resolve the `VMExtensionError_K8SDownl
 
 ## Prerequisites
 
+Ensure the following prerequisites are met:
+
 - [Azure CLI](/cli/azure/install-azure-cli), version 2.0.59 or later. If Azure CLI is already installed, run `az --version` to find the version number.
-
 - The Client URL (`curl`) command-line tool.
-
 - The Netcat (`nc`) command-line tool.
-
 - The [nslookup](/windows-server/administration/windows-commands/nslookup) DNS lookup tool or the `dig` tool.
-
 - The OpenSSL (`openssl`) command-line tool.
 
 ## Symptoms
@@ -108,7 +111,7 @@ az vmss nic list --resource-group <mc-resource-group-name> \
    --output tsv
 ```
 
-The command should return a resource ID for the node network interface. Use that value as `<node-nic-id>` in later commands.
+The command returns a resource ID for the node network interface. Use that value as `<node-nic-id>` in later commands.
 
 To find the node subnet, run the following command:
 
@@ -118,7 +121,7 @@ az network nic show --ids <node-nic-id> \
    --output tsv
 ```
 
-The command should return the subnet resource ID for the node. Use this subnet when you review NSGs, route tables, firewall source ranges, proxy source ranges, or Network Watcher checks in the [Azure portal](https://portal.azure.com).
+The command returns the subnet resource ID for the node. Use this subnet when you review NSGs, route tables, firewall source ranges, proxy source ranges, or Network Watcher checks in the [Azure portal](https://portal.azure.com).
 
 ### Review the failed node VM extension status
 
@@ -137,7 +140,7 @@ In the output, look for extension status or substatus messages that mention `VME
 
 ### Resolve DNS lookup failures
 
-If the error includes `curl: (6) Could not resolve host`, verify that DNS can resolve the download endpoint from the node subnet or from a VM that uses the same DNS and network path.
+If the error message includes `curl: (6) Could not resolve host`, verify that DNS can resolve the download endpoint from the node subnet or from a VM that uses the same DNS and network path.
 
 Run one of the following commands:
 
@@ -173,7 +176,7 @@ If DNS resolution fails, verify the following settings:
 - DNS forwarding or resolver rules are configured correctly.
 - The node subnet can reach the configured DNS servers.
 - Firewall rules don't block DNS traffic between the node subnet and DNS servers.
-- If a proxy is used, the proxy can resolve the download endpoint.
+- If you use a proxy, the proxy can resolve the download endpoint.
 
 ### Resolve firewall, proxy, NVA, NSG, or UDR blocks
 
@@ -182,7 +185,7 @@ If the error includes HTTP 403, `curl` timeout code 124, repeated `Trying <IP>:4
 In BYO VNet clusters, start at the network controls that you manage for the node subnet. Verify that NSGs, UDRs, firewalls, NVAs, and proxies allow the node to reach the required AKS outbound endpoints.
 
 > [!NOTE]
-> The likeliest cause of this error is that NSG outbound rules don't correctly allow access to the required AKS endpoints. Make sure that outbound HTTPS access is allowed for endpoints such as `mcr.microsoft.com`, `acs-mirror.azureedge.net`, `packages.aks.azure.com`, and `packages.microsoft.com`. The complete required endpoint list is maintained in [Outbound network and FQDN rules for Azure Kubernetes Service (AKS) clusters](https://aka.ms/aks/outbound-rules-control-egress).
+> The most likely cause of this error is that NSG outbound rules don't correctly allow access to the required AKS endpoints. Ensure that outbound HTTPS access is allowed for endpoints such as `mcr.microsoft.com`, `acs-mirror.azureedge.net`, `packages.aks.azure.com`, and `packages.microsoft.com`. The complete required endpoint list is maintained in [Outbound network and FQDN rules for Azure Kubernetes Service (AKS) clusters](https://aka.ms/aks/outbound-rules-control-egress).
 
 Run the following command from a node, from a VMSS instance, or from a test VM that uses the same subnet, route table, DNS, firewall, and proxy path:
 
@@ -200,7 +203,7 @@ curl --proxy http://<http-proxy-address>:<port>/ --head https://<hostname>/
 curl --proxy https://<https-proxy-address>:<port>/ --head https://<hostname>/
 ```
 
-The proxy test should show that the proxy can establish a connection to `<hostname>:443` and return an HTTP response. If the proxy returns `403`, `407`, a timeout, or a connection reset, check the proxy allowlist, authentication, and TLS inspection policy.
+The proxy test should show that the proxy can establish a connection to `<hostname>:443` and return an HTTP response. If the proxy returns `403`, `407`, a timeout, or a connection reset, check the proxy allow list, authentication, and TLS inspection policy.
 
 If you can't access the node through SSH, run the test by using `az vmss run-command invoke`:
 
@@ -235,7 +238,7 @@ az vmss nic list --resource-group <mc-resource-group-name> \
 az network nic list-effective-nsg --ids <node-nic-id> --output table
 ```
 
-The first command should return the network interface ID for the selected node instance. The effective NSG output shows the rules that actually apply after subnet-level and network-interface-level NSGs are combined.
+The first command returns the network interface ID for the selected node instance. The effective NSG output shows the rules that actually apply after subnet-level and network-interface-level NSGs are combined.
 
 Verify that no higher-priority rule denies outbound TCP traffic from the node subnet to the destination IP address on port 443. 
 
@@ -250,7 +253,7 @@ To check a specific flow in the Azure portal:
 
 If the cluster uses user-defined routing, verify that UDRs send traffic through the expected next hop.
 
-This check applies to only clusters that use the AKS `userDefinedRouting` outbound type or clusters whose node subnet has a route table that's associated with it. These configurations are commonly used if outbound traffic is forced through Azure Firewall, an NVA, or another controlled egress path.
+This check applies only to clusters that use the AKS `userDefinedRouting` outbound type or clusters whose node subnet has a route table that's associated with it. These configurations are commonly used if outbound traffic is forced through Azure Firewall, an NVA, or another controlled egress path.
 
 To check the AKS outbound type, run the following command:
 
@@ -292,9 +295,9 @@ If Azure Firewall diagnostic logs are enabled, review the application rule and n
 
 If you use an NVA or a third-party firewall, check the vendor logs for **denied**, **reset**, or **TLS-inspection-failed** events from the node private IP address to `<hostname>:443`.
 
-#### Verify proxy allowlists
+#### Verify proxy allow lists
 
-Verify that proxy allowlists permit `CONNECT <hostname>:443`.
+Verify that proxy allow lists permit `CONNECT <hostname>:443`.
 
 From a node, a VMSS instance, or a test VM that uses the same proxy path, run the following command:
 
@@ -302,7 +305,7 @@ From a node, a VMSS instance, or a test VM that uses the same proxy path, run th
 curl --proxy http://<http-proxy-address>:<port>/ -Iv --connect-timeout 10 https://<hostname>/
 ```
 
-A working proxy path usually shows `HTTP/1.1 200 Connection established` or `CONNECT tunnel established` before the TLS handshake continues. If the proxy returns `403`, `407`, or another deny response, update the proxy allowlist, authentication, or policy so that it permits `CONNECT <hostname>:443` for the node subnet.
+A working proxy path usually shows `HTTP/1.1 200 Connection established` or `CONNECT tunnel established` before the TLS handshake continues. If the proxy returns `403`, `407`, or another deny response, update the proxy allow list, authentication, or policy so that it permits `CONNECT <hostname>:443` for the node subnet.
 
 #### Verify cluster proxy settings
 
@@ -356,7 +359,7 @@ Configure your proxy, firewall, NVA, or TLS inspection device so that it doesn't
 
 At a minimum, apply the bypass to the endpoint from the error message and to the required AKS endpoints that nodes use during provisioning, such as `mcr.microsoft.com`, `acs-mirror.azureedge.net`, `packages.aks.azure.com`, and `packages.microsoft.com`. Use the full endpoint list in [Outbound network and FQDN rules for Azure Kubernetes Service (AKS) clusters](https://aka.ms/aks/outbound-rules-control-egress) for your cluster configuration and Azure environment.
 
-On the network device, use an HTTPS inspection bypass, SSL decryption exception, or no-decrypt rule for the required FQDNs. Make sure that the allow rule still permits outbound TCP 443, and that the proxy allows `CONNECT <hostname>:443` if a proxy is used.
+On the network device, use an HTTPS inspection bypass, SSL decryption exception, or no-decrypt rule for the required FQDNs. Ensure that the allow rule still permits outbound TCP 443, and that the proxy allows `CONNECT <hostname>:443` if a proxy is used.
 
 After you configure the bypass, rerun the test:
 
@@ -408,7 +411,7 @@ On the proxy or TLS inspection device, verify the following settings:
 
    In the `curl -Iv` output, review the negotiated TLS version, cipher, certificate signature algorithm, and public key details. In the `openssl s_client` output, verify that the node can complete the handshake by using the TLS versions that the node image supports. If the handshake fails for only the inspected path, update the proxy or TLS inspection device to use certificate and TLS settings that are compatible with the node image.
 
-1. Check that the proxy or TLS inspection policy applies consistently to all required AKS endpoints that are used during node provisioning:
+1. Check that the proxy or TLS inspection policy applies consistently to all required AKS endpoints that the node provisioning process uses:
 
    ```bash
    for endpoint in mcr.microsoft.com acs-mirror.azureedge.net packages.aks.azure.com packages.microsoft.com; do
@@ -471,7 +474,7 @@ If the error shows only a generic CSE timeout, or if the `curl` details are unav
    curl --proxy http://<http-proxy-address>:<port>/ --head https://<hostname>/
    ```
 
-   The command should show that the proxy can reach `<hostname>:443` and return an HTTP response. If it returns `403`, `407`, a timeout, or a connection reset, check the proxy allowlist, authentication, and TLS inspection policy.
+   The command should show that the proxy can reach `<hostname>:443` and return an HTTP response. If it returns `403`, `407`, a timeout, or a connection reset, check the proxy allow list, authentication, and TLS inspection policy.
 
 1. Review NSG, firewall, NVA, proxy, and Azure Firewall FQDN tag configuration. If the cluster uses `userDefinedRouting`, or the node subnet has a route table associated with it, also review the UDR configuration.
 

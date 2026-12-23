@@ -1,17 +1,17 @@
 ---
-title: Troubleshoot ZonalAllocationFailed, AllocationFailed, or OverconstrainedAllocationRequest error codes
+title: Troubleshoot ZonalAllocationFailed, AllocationFailed, or OverconstrainedAllocationRequest error codes in AKS
 description: Troubleshoot ZonalAllocationFailed and AllocationFailed errors in AKS create or update operations. Follow steps to fix capacity constraints quickly.
-ms.date: 09/17/2026
+ms.date: 12/23/2026
 manager: dcscontentpm
 ms.topic: troubleshooting
 author: kaushika-msft
 ms.author: kaushika
-ms.reviewer: rissing, chiragpa, erbookbi, andraciobanu, yudian
+ms.reviewer: rissing, chiragpa, erbookbi, andraciobanu, yudian, kaushika
 ms.service: azure-kubernetes-service
 ms.custom: sap:Create, Upgrade, Scale and Delete operations (cluster or nodepool)
 ai-usage: ai-assisted
 ---
-# Troubleshoot ZonalAllocationFailed, AllocationFailed, or OverconstrainedAllocationRequest error codes
+# Troubleshoot the "ZonalAllocationFailed", "AllocationFailed", or "OverconstrainedAllocationRequest" error codes in Azure Kubernetes Service
 
 ## Summary
 
@@ -19,26 +19,26 @@ This article describes how to identify and resolve the `ZonalAllocationFailed`, 
 
 ## Prerequisites
 
-To troubleshoot these errors, it's suggested you have the following prerequisites:
+Ensure you have one of the following prerequisites installed:
 
-- [Azure CLI](/cli/azure/install-azure-cli) (optional), version 2.86.0, or a later version. If Azure CLI is already installed, use `az --version` to check the version number.
-- [Azure PowerShell](/powershell/azure/install-az-ps) (optional).
+- [Azure CLI](/cli/azure/install-azure-cli), version 2.86.0, or a later version. If Azure CLI is already installed, use `az --version` to check the version number.
+- [Azure PowerShell](/powershell/azure/install-az-ps).
 
 ## Symptoms
 
-When you try to create, upgrade, or scale up a cluster, you receive one of the following error messages:
+When you try to create, upgrade, or scale up a cluster, you receive one of the following error messages.
 
-Code: `ZonalAllocationFailed`
+**Code** - `ZonalAllocationFailed`
 
-Message: `Allocation failed. We do not have sufficient capacity for the requested VM size in this zone. Read more about improving likelihood of allocation success at https://aka.ms/allocation-guidance. Please note that allocation failures can also arise if a proximity placement group is associated with this VMSS. See https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/error-code-zonalallocationfailed-allocationfailed for more details. This is not AKS controlled behavior, please ask help to VMSS team for allocation failure. If the error is due to capacity constrain, consider upgrade with maxUnavailable instead of maxSurge, details: aka.ms/aks/maxUnavailable.`
+**Message** - `Allocation failed. We do not have sufficient capacity for the requested VM size in this zone. Read more about improving likelihood of allocation success at https://aka.ms/allocation-guidance. Please note that allocation failures can also arise if a proximity placement group is associated with this VMSS. See https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/error-code-zonalallocationfailed-allocationfailed for more details. This is not AKS controlled behavior, please ask help to VMSS team for allocation failure. If the error is due to capacity constrain, consider upgrade with maxUnavailable instead of maxSurge, details: aka.ms/aks/maxUnavailable.`
 
-Code: `AllocationFailed`
+**Code** - `AllocationFailed`
 
-Message: `The VM allocation failed due to an internal error. Please retry later or try deploying to a different location. Please note that allocation failures can also arise if a proximity placement group is associated with this VMSS. See https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/error-code-zonalallocationfailed-allocationfailed for more details. This is not AKS controlled behavior, please ask help to VMSS team for allocation failure.`
+**Message** - `The VM allocation failed due to an internal error. Please retry later or try deploying to a different location. Please note that allocation failures can also arise if a proximity placement group is associated with this VMSS. See https://learn.microsoft.com/troubleshoot/azure/azure-kubernetes/error-code-zonalallocationfailed-allocationfailed for more details. This is not AKS controlled behavior, please ask help to VMSS team for allocation failure.`
 
-Code: `OverconstrainedAllocationRequest`
+**Code** - `OverconstrainedAllocationRequest`
 
-Message: `Create or update VMSS failed. Allocation failed. VM(s) with the following constraints cannot be allocated, because the condition is too restrictive. Please remove some constraints and try again. Constraints applied are: - Differencing (Ephemeral) Disks  - Networking Constraints (such as Accelerated Networking or IPv6)  - VM Size`
+**Message** - `Create or update VMSS failed. Allocation failed. VM(s) with the following constraints cannot be allocated, because the condition is too restrictive. Please remove some constraints and try again. Constraints applied are: - Differencing (Ephemeral) Disks  - Networking Constraints (such as Accelerated Networking or IPv6)  - VM Size`
 
 ### Cause 1: Limited zone availability in a SKU
 
@@ -57,7 +57,7 @@ For more information about how to fix this error, see [Resolve errors for SKU no
 
 ### Solution 2: Resize a node pool in place when creation or scaling is blocked due to required VM size availability
 
-If another compatible VM size has capacity, resize the existing Virtual Machine Scale Sets (VMSS) or virtual machine (VM) node pool to use that size. AKS replaces the nodes through a rolling operation, so you don't have to create a new node pool and migrate the workloads manually. This feature is currently in preview and requires surge capacity for the target VM size. For prerequisites, limitations, and instructions, see [Resize a VMSS node pool in place (preview)](/azure/aks/resize-node-pool?tabs=azure-cli#resize-a-vmss-node-pool-in-place-preview).
+If another compatible virtual machine (VM) size has capacity, resize the existing Virtual Machine Scale Sets or VM node pool to use that size. AKS replaces the nodes through a rolling operation, so you don't have to create a new node pool and migrate the workloads manually. This feature is currently in preview and requires surge capacity for the target VM size. For prerequisites, limitations, and instructions, see [Resize a Virtual Machine Scale Sets node pool in place (preview)](/azure/aks/resize-node-pool?tabs=azure-cli#resize-a-vmss-node-pool-in-place-preview).
 
 ### Solution 3: Use automatic zone placement when creation or scaling is blocked by specific zonal limitation
 
@@ -65,7 +65,7 @@ For zone-spanning workloads, create or update the node pool with automatic zone 
 
 ### Solution 4: Dynamically scale using Node Auto Provisioning
 
-[Node Auto Provisioning](/azure/aks/node-auto-provisioning) allows you to automatically provision VM SKUs based on your workload needs. If a SKU isn't available due to capacity constraints, Node Auto Provisioning (NAP) selects another SKU type based on the specifications provided in the customer resource definitions (CRDs) like `NodePool` and `AKSNodeClass`. This can be helpful for scaling scenarios when certain SKU capacity becomes limited. For more information on configuring your NAP cluster, see [Configure node pools for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)](/azure/aks/node-auto-provisioning-node-pools) and [Configure AKSNodeClass resources for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)](/azure/aks/node-auto-provisioning-aksnodeclass).
+[Node Auto Provisioning](/azure/aks/node-auto-provisioning) allows you to automatically provision VM SKUs based on your workload needs. If a SKU isn't available due to capacity constraints, Node Auto Provisioning (NAP) selects another SKU type based on the specifications provided in the customer resource definitions (CRDs) like `NodePool` and `AKSNodeClass`. This feature can help with scaling scenarios when certain SKU capacity becomes limited. For more information on configuring your NAP cluster, see [Configure node pools for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)](/azure/aks/node-auto-provisioning-node-pools) and [Configure AKSNodeClass resources for node auto-provisioning (NAP) in Azure Kubernetes Service (AKS)](/azure/aks/node-auto-provisioning-aksnodeclass).
 
 ### Solution 5: Upgrade in place by using `MaxUnavailable`
 
@@ -77,7 +77,7 @@ During an AKS cluster creation in the Azure portal, if the selected node pool SK
 
 ### Solution 7: Use priority expanders with cluster-autoscaler
 
-The cluster-autoscaler [priority expander](https://github.com/openshift/kubernetes-autoscaler/blob/main/cluster-autoscaler/expander/priority/readme.md) lets you define an ordered list of node pools to attempt scaling in sequence. For example: Spot pools first (cost optimization), then on-demand pools (availability fallback). Conditional Access tries to implement the highest priority pool first. If scaling fails (for example, due to allocation failure), it tries the next pool.
+The cluster-autoscaler [priority expander](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler) lets you define an ordered list of node pools to attempt scaling in sequence. For example: Spot pools first (cost optimization), then on-demand pools (availability fallback). Conditional Access tries to implement the highest priority pool first. If scaling fails (for example, due to allocation failure), it tries the next pool.
 
 #### Limitations
 
@@ -105,9 +105,9 @@ If you receive an `OverconstrainedAllocationRequest` error code, try creating a 
 
 You're trying to deploy a node pool in a dedicated host group that has limited capacity or doesn't satisfy the fault domain constraint.
 
-### Solution: Ensure you have enough dedicated hosts for your AKS nodes/VMSS
+### Solution: Ensure you have enough dedicated hosts for your AKS nodes or Virtual Machine Scale Sets
 
-As per [Planning for ADH Capacity on AKS](/azure/aks/use-azure-dedicated-hosts#planning-for-adh-capacity-on-aks), you're responsible for planning enough dedicated hosts to span as many fault domains as required by your AKS VMSS. For example, if the AKS VMSS is created with *FaultDomainCount=2*, you need at least two dedicated hosts in different fault domains (*FaultDomain 0* and *FaultDomain 1*).
+As per [Planning for ADH Capacity on AKS](/azure/aks/use-azure-dedicated-hosts#planning-for-adh-capacity-on-aks), you're responsible for planning enough dedicated hosts to span as many fault domains as required by your AKS Virtual Machine Scale Sets. For example, if the AKS Virtual Machine Scale Sets is created with *FaultDomainCount=2*, you need at least two dedicated hosts in different fault domains (*FaultDomain 0* and *FaultDomain 1*).
 
 ## More information
 
