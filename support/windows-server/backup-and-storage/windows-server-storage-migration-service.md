@@ -108,7 +108,7 @@ The following sections detail the most common failure modes and provide step-by-
     ```
 
     Restart required.
-    1. Use Get-ChildItem -Path <Path> -Recurse | Where-Object { $_.Name -match "[<>:/\\|?\*]" } in PowerShell to detect invalid file/folder names.
+    1. Use `Get-ChildItem -Path <Path> -Recurse | Where-Object { $_.Name -match "[<>:/\\|?\*]" }` in PowerShell to detect invalid file/folder names.
 3. Tool/Feature Limitations:
     1. SMS doesn't support migrating domain-joined to workgroup servers or across untrusted domains.
     1. If migration is unsupported, consider robocopy or manual intervention.
