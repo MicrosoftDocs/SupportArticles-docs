@@ -142,7 +142,7 @@ Before updating an existing NAT gateway, verify that the identity performing the
 | `Microsoft.Network/publicIPPrefixes/join/action` | Public IP prefix | Associates a public IP prefix with the NAT gateway. |
 | `Microsoft.Network/virtualNetworks/write` | Virtual network | Updates the subnet configuration stored on the virtual network. |
 | `Microsoft.Network/virtualNetworks/subnets/write` | Subnet | Updates the subnet configuration stored on the virtual network. |
-| `Microsoft.Network/virtualNetworks/subnets/write` | NAT gateway | Allows a subnet to use the NAT gateway.  |
+| `Microsoft.Network/natGateways/join/action` | NAT gateway | Allows a subnet to use the NAT gateway.  |
 
 > [!NOTE]
 > To locate or inspect resources in the Azure portal, grant Reader access or the corresponding read permissions in addition to the four required actions. 
