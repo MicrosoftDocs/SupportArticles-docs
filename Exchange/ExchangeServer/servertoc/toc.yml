@@ -134,6 +134,8 @@ items:
           href: ../administration/unifiedcontent-folder-fills-up-drive.md
         - name: Use event ID 2080 to help solve Active Directory access issues
           href: ../administration/msexchangedsaccess-event-id-2080.md
+        - name: Exchange Server operations fail when the Exchange Servers group is missing the "Manage auditing and security log" (SeSecurityPrivilege) user right on domain controllers
+          href: ../administration/exchange-manage-audit-security-log.md
     - name: Client Connectivity
       items:
         - name: '"Insecure connection" error in Outlook for iOS or Android'
