@@ -1,17 +1,19 @@
 ---
-title: Troubleshoot application routing Gateway API implementation problems
+title: Troubleshoot application routing Gateway API implementation problems in AKS
 description: Troubleshoot application routing Gateway API implementation problems in AKS. Diagnose networking, upgrade, and Istio control plane problems and fix them fast.
-ms.date: 05/22/2026
-author: nshankar13
-ms.author: nshankar
-ms.reviewer: jkatariya
+ms.date: 12/29/2026
+manager: dcscontentpm
+author: kaushika-msft
+ms.author: kaushika
+ms.reviewer: jkatariya, nshankar, kaushika
 ms.service: azure-kubernetes-service
 ms.topic: troubleshooting-general
 ms.custom: sap:Extensions, Policies and Add-Ons
 #Customer intent: As an Azure Kubernetes user, I want to troubleshoot Gateway-API based ingress gateways of Application Routing add-on so that I can use the Istio service mesh successfully.
+ai-usage: ai-assisted
 ---
 
-# Troubleshoot application routing Gateway API implementation problems in AKS
+# Troubleshoot application routing Gateway API implementation problems in Azure Kubernetes Service
 
 ## Summary
 
@@ -55,7 +57,7 @@ service.beta.kubernetes.io/port_<gateway_port>_health-probe_protocol: http
 service.beta.kubernetes.io/port_<gateway_port>_health-probe_request-path: /healthz
 ```
 
-These annotations tell Azure Load Balancer the path, protocol, and port for health probing the node or back-end pods before it forwards traffic to the pod. By default, this configuration sets the port to the one that `kube-proxy` listens on to make sure that the `kube-proxy` instance on the node is healthy and can forward traffic to the destination pods. 
+These annotations tell Azure Load Balancer the path, protocol, and port for health probing the node or back-end pods before it forwards traffic to the pod. By default, this configuration sets the port to the one that `kube-proxy` listens on to ensure that the `kube-proxy` instance on the node is healthy and can forward traffic to the destination pods. 
 
 Verify that the service has these annotations. Run `kubectl get service <gateway-svc-name> -n <gateway-svc-namespace> -o yaml` in the cluster. If the service doesn't have these annotations, or if you overwrite these annotations by using your own resource customizations, failing health probes can block traffic from Azure Load Balancer to the Gateway API deployment. 
 
@@ -109,12 +111,12 @@ Verify that no [firewall](/azure/firewall/protect-azure-kubernetes-service) or [
 
 Determine whether you set restrictions to allow traffic to only the subnets of your user node pools. If the Gateway API pods are scheduled onto [system node pools](/azure/aks/use-system-pools?tabs=azure-cli), incoming traffic to these pods can be blocked. Address this problem by allowing traffic to the subnets of your system node pools.
 
-### Versioning and upgrade problems
+### Istio control plane version and upgrade problems
 
-Upgrades of the Istio control plane for the application routing Gateway API implementation occur in-place and are triggered in the following two scenarios:
+Upgrades of the Istio control plane for the application routing Gateway API implementation occur in place and trigger in the following two scenarios:
 
 - You upgrade the AKS cluster to a new version that supports a higher maximum Istio version. The upgrade process updates the Istio control plane to the higher minor version.
-- A new Istio version is released for AKS and becomes the maximum supported Istio version for the AKS cluster version. The Istio control plane on your cluster automatically upgrades to the new minor version after the release is rolled out to your region. Follow the AKS release notes to track new Istio version releases.
+- A new Istio version is released for AKS and becomes the maximum supported Istio version for the AKS cluster version. The Istio control plane on your cluster automatically upgrades to the new minor version after the release rolls out to your region. Follow the AKS release notes to track new Istio version releases.
 
 If no supported Istio version exists for the AKS cluster version, the application routing Gateway API implementation installs the maximum *compatible* Istio version for the given AKS Kubernetes version. In this situation, it should align with your [AKS cluster Kubernetes version](/azure/aks/supported-kubernetes-versions). 
 
@@ -140,9 +142,9 @@ Because the application routing Gateway API implementation uses an Istio control
 
 ### Gateway traffic management and resource customization problems
 
-The application routing Gateway API implementation is separate from the Istio add-on and uses a different `gatewayClassName` of `approuting-istio`. However, the process to deploy and troubleshoot `Gateways` between the Istio add-on and the application routing Gateway API implementation is roughly the same. Both the application routing Gateway API implementation and the Istio add-on use the same resource customization allowlist to validate `Gateway` ConfigMaps. For more information, see the Istio add-on Gateway API troubleshooting guide for [Gateway configuration problems](istio-add-on-gateway-api.md#gateway-configuration-problems) and [Gateway resource customization problems](istio-add-on-gateway-api.md#gateway-resource-customization-problems).
+The application routing Gateway API implementation is separate from the Istio add-on and uses a different `gatewayClassName` of `approuting-istio`. However, the process to deploy and troubleshoot `Gateways` between the Istio add-on and the application routing Gateway API implementation is roughly the same. Both the application routing Gateway API implementation and the Istio add-on use the same resource customization allow list to validate `Gateway` ConfigMaps. For more information, see the Istio add-on Gateway API troubleshooting guide for [Gateway configuration problems](istio-add-on-gateway-api.md#gateway-configuration-problems) and [Gateway resource customization problems](istio-add-on-gateway-api.md#gateway-resource-customization-problems).
 
-To avoid conflicts, make sure that you don't have the `GatewayClass` `approuting-istio` installed on your cluster (or any controller that reconciles `Gateways` of `GatewayClass` `approuting-istio`) before you enable application routing Istio with the Managed Gateway API.
+To avoid conflicts, ensure that you don't have the `GatewayClass` `approuting-istio` installed on your cluster (or any controller that reconciles `Gateways` of `GatewayClass` `approuting-istio`) before you enable application routing Istio with the Managed Gateway API.
 
 > [!NOTE]
 > AKS provisions and reconciles the `istio-gateway-class-defaults` ConfigMap when you enable the Managed Gateway API CRDs and the application routing Gateway API implementation together. If you previously created the `istio-gateway-class-defaults` ConfigMap in the `aks-istio-system` namespace, delete the self-managed ConfigMap instance before you enable the Managed Gateway API CRDs to avoid conflicts with reconciliation of the AKS-managed ConfigMap.

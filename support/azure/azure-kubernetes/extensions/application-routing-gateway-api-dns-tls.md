@@ -1,12 +1,16 @@
 ---
-title: Troubleshoot Azure DNS and TLS integration for the application routing Gateway API implementation
+title: Troubleshoot Azure DNS and TLS integration for the application routing Gateway API implementation in AKS
 description: Learn how to troubleshoot Azure DNS and TLS integration issues for AKS Gateway API, and fix missing certificates or DNS records.
-ms.date: 06/15/2026
-ms.reviewer: nshankar, jkatariya
+ms.date: 12/28/2026
+manager: dcscontentpm
+author: kaushika-msft
+ms.author: kaushika
+ms.reviewer: nshankar, jkatariya, kaushika
 ms.service: azure-kubernetes-service
-ms.topic: troubleshooting-general
+ms.topic: troubleshooting
 ms.custom: sap:Extensions, Policies and Add-Ons
 #Customer intent: As an Azure Kubernetes user, I want to troubleshoot the Azure DNS and Azure Key Vault TLS integration for the application routing Gateway API implementation so that my Gateway listeners terminate TLS correctly and my hostnames are published to Azure DNS.
+ai-usage: ai-assisted
 ---
 
 # Troubleshoot Azure DNS and TLS integration for the application routing Gateway API implementation in AKS
@@ -27,7 +31,7 @@ Most failures appear as warning events on the `Gateway` resource or the `Cluster
 
 ## Verify that the cluster prerequisites are in place
 
-Before you troubleshoot a specific symptom, verify that all prerequisites for the integration are enabled on the cluster. A missing prerequisite is the most common cause if the integration doesn't provision TLS certs or manage DNS records. See the following table for the prerequisites and how to verify them.
+Before you troubleshoot a specific symptom, verify that the cluster has all prerequisites for the integration. A missing prerequisite is the most common cause if the integration doesn't provision TLS certs or manage DNS records. See the following table for the prerequisites and how to verify them.
 
 | Prerequisite | How to verify |
 |---|---|
@@ -37,13 +41,13 @@ Before you troubleshoot a specific symptom, verify that all prerequisites for th
 | OpenID Connect (OIDC) issuer and Microsoft Entra Workload ID | `az aks show ... --query "{oidc:oidcIssuerProfile.enabled, wi:securityProfile.workloadIdentity.enabled}"` returns `true` for both. |
 | Key Vault provider for Secrets Store Container Storage Interface (CSI) Driver add-on (TLS only) | `kubectl get pods -n kube-system -l app=secrets-store-csi-driver` shows running pods. |
 
-Both `--enable-app-routing` and `--enable-app-routing-istio` are required. If you enable only one of these prerequisites, the integration becomes unavailable. The legacy `--attach-kv` and `--attach-zones` flags on `az aks approuting update` configure the legacy NGINX-based experience. They have no effect on the Gateway API integration that's documented here.
+You need both `--enable-app-routing` and `--enable-app-routing-istio`. If you enable only one of these prerequisites, the integration becomes unavailable. The legacy `--attach-kv` and `--attach-zones` flags on `az aks approuting update` configure the legacy NGINX-based experience. They have no effect on the Gateway API integration that's documented here.
 
-## TLS troubleshooting
+## Troubleshoot TLS certificate issues
 
 ### The Kubernetes Secret for the listener certificate doesn't appear
 
-When TLS reconciliation succeeds, you should see a `SecretProviderClass` and a `kubernetes.io/tls` Secret that's named `kv-gw-cert-<gateway-name>-<listener-name>` in the `Gateway` namespace.
+When TLS reconciliation succeeds, you see a `SecretProviderClass` and a `kubernetes.io/tls` Secret named `kv-gw-cert-<gateway-name>-<listener-name>` in the `Gateway` namespace.
 
 Run the following command in a command line interface (CLI) tool of your choice:
 
@@ -58,7 +62,7 @@ If neither object exists, run `kubectl describe gateway <gateway-name> -n <gatew
 | `InvalidInput`: *"KeyVault Cert URI provided, but the required ServiceAccount option was not."* | The listener sets `kubernetes.azure.com/tls-cert-keyvault-uri` but doesn't set `kubernetes.azure.com/tls-cert-service-account`. Set both options, or remove both. |
 | `InvalidInput`: *"ServiceAccount for WorkloadIdentity provided, but KeyVault Cert URI was not."* | The listener sets the service account option but doesn't set the certificate URI. Set both options, or remove both. |
 | `InvalidInput`: *"invalid secret uri: ..."* | The certificate URI doesn't follow the pattern, `https://<vault>.vault.azure.net/certificates/<cert-name>`. Use the unversioned URI that's returned by `az keyvault certificate show --vault-name <vault> --name <cert> --query id -o tsv \| sed 's\|/[^/]*$\|\|'` for automatic rotation. |
-| `InvalidInput`: *"service account `<sa>` does not exist in namespace `<ns>`"* | The service account that's named in the listener TLS options doesn't exist in the `Gateway`'s namespace. Service accounts must live in the same namespace as the `Gateway` that references them. They aren't shared cluster-wide. |
+| `InvalidInput`: *"service account `<sa>` does not exist in namespace `<ns>`"* | The service account named in the listener TLS options doesn't exist in the `Gateway`'s namespace. Service accounts must live in the same namespace as the `Gateway` that references them. They're not shared cluster-wide. |
 | `InvalidInput`: *"service account `<sa>` was specified but does not include necessary annotation for Workload Identity"* | The service account is missing the `azure.workload.identity/client-id` annotation. The application routing operator reads the client ID from this annotation to populate the `SecretProviderClass`. Therefore, the annotation is required even though Microsoft Entra Workload ID treats it as optional in general. Add the annotation by using the client ID of the user-assigned managed identity that's federated to this service account. While you're editing the service account, also verify that the `azure.workload.identity/use: "true"` label is set. The operator doesn't validate this label at admission, but the Microsoft Entra Workload ID webhook needs it at runtime to inject the projected token into the placeholder pod. |
 
 If `kubectl describe` shows no warning events at all, verify that the `Gateway` resource uses `gatewayClassName: approuting-istio`. The application routing operator reconciles TLS only for `Gateway` resources that target the `approuting-istio` GatewayClass. Make sure that app routing is enabled together with the CSI driver add-on and Microsoft Entra Workload ID.
@@ -112,7 +116,7 @@ Re-create the certificate by using the apex hostname that's listed in `subjectAl
 
 Then, update the certificate version in Key Vault. If you're using an unversioned URI on the listener (recommended), the new version is picked up automatically.
 
-## Azure DNS troubleshooting
+## Troubleshoot Azure DNS record issues
 
 ### The `ClusterExternalDNS` or `ExternalDNS` resource is rejected at admission
 
@@ -131,16 +135,16 @@ The `ExternalDNS` and `ClusterExternalDNS` custom resources enforce several vali
 
 ### The custom resource is admitted but no DNS records appear
 
-If the resource is admitted, but Azure DNS doesn't show new A records after a couple of minutes, run `kubectl describe externaldns <name>` (or `kubectl describe clusterexternaldns <name>`). The application routing operator issues a `FailedUpdateOrCreateExternalDNSResources` warning event for identity and configuration problems.
+If the resource is admitted but Azure DNS doesn't show new A records after a couple of minutes, run `kubectl describe externaldns <name>` (or `kubectl describe clusterexternaldns <name>`). The application routing operator issues a `FailedUpdateOrCreateExternalDNSResources` warning event for identity and configuration problems.
 
 #### Step 1: Verify that the service account is in the right namespace
 
-The service account that's named in `identity.serviceAccount` must exist in the namespace where the managed `external-dns` instance runs:
+The service account that you name in `identity.serviceAccount` must exist in the namespace where the managed `external-dns` instance runs:
 
 - For `ExternalDNS` (namespace-scoped): The namespace of the custom resource itself.
-- For `ClusterExternalDNS`: The namespace that's named in `spec.resourceNamespace`.
+- For `ClusterExternalDNS`: The namespace that you name in `spec.resourceNamespace`.
 
-A common mistake that's made regarding `ClusterExternalDNS` is to omit `spec.resourceNamespace`. The field defaults to `app-routing-system`, so the service account is then expected in `app-routing-system` instead of in the namespace where you created your service account. Set `resourceNamespace` explicitly to the namespace that contains your service account.
+A common mistake that you might make regarding `ClusterExternalDNS` is to omit `spec.resourceNamespace`. The field defaults to `app-routing-system`, so the service account is expected in `app-routing-system` instead of in the namespace where you created your service account. Set `resourceNamespace` explicitly to the namespace that contains your service account.
 
 #### Step 2: Verify that the service account is configured for Microsoft Entra Workload ID
 
@@ -160,10 +164,10 @@ kubectl logs -n <resource-namespace> deploy/<resource-name>-external-dns
 Some common error patterns include:
 
 - `AADSTS700211`: A FIC is missing for the `(namespace, ServiceAccount)` pair on the user-assigned managed identity.
-- `AuthorizationFailed` on the DNS zone|: The user-assigned managed identity is missing the `DNS Zone Contributor` role (for public zones) or `Private DNS Zone Contributor` role (for private zones) on the zone scope.
+- `AuthorizationFailed` on the DNS zone: The user-assigned managed identity is missing the `DNS Zone Contributor` role (for public zones) or `Private DNS Zone Contributor` role (for private zones) on the zone scope.
 - *"All replicas are unhealthy"* without Azure errors: The managed `external-dns` pod is `CrashLoopBackOff`. Rerun [Step 2](#step-2-verify-that-the-service-account-is-configured-for-microsoft-entra-workload-id). The most common cause is that the Microsoft Entra Workload ID webhook didn't inject the token volume because the required `azure.workload.identity/use: "true"` label is missing from the service account.
 
-### Records appear for the wrong set of resources
+### DNS records appear for the wrong set of resources
 
 If the managed `external-dns` instance publishes records for resources you didn't expect, or skips resources you did expect, check the scoping rules:
 
@@ -187,7 +191,7 @@ az network dns record-set a delete \
   --yes
 ```
 
-### `TLSRoute` hostnames don't get records
+### `TLSRoute` hostnames don't get DNS records
 
 The managed `external-dns` instance sources records from only `Gateway`, `HTTPRoute`, and `GRPCRoute` resources. `TLSRoute` isn't currently supported.
 

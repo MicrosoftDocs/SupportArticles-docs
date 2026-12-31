@@ -1,18 +1,18 @@
 ---
-title: Troubleshoot Azure Kubernetes Service cost analysis add-on issues
+title: Troubleshoot AKS cost analysis add-on issues
 description: Troubleshoot AKS cost analysis add-on errors during cluster creation or updates, and follow fixes to restore functionality quickly. Get started now.
-ms.date: 09/25/2026
+ms.date: 12/28/2026
 ms.topic: troubleshooting
 manager: dcscontentpm
 author: kaushika-msft
 ms.author: kaushika
-ms.reviewer: pram, chiragpa, joharder, cssakscic, dafell, v-leedennis, v-weizhu, addobres, kaysieyu
+ms.reviewer: pram, chiragpa, joharder, cssakscic, dafell, v-leedennis, v-weizhu, addobres, kaysieyu, kaushika
 ms.service: azure-kubernetes-service
 ms.custom: sap:Extensions, Policies and Add-Ons, references_regions, innovation-engine
 ai-usage: ai-assisted
 ---
 
-# Troubleshoot AKS cost analysis add-on issues
+# Troubleshoot Azure Kubernetes Service cost analysis add-on issues
 
 ## Summary
 
@@ -20,15 +20,14 @@ This article discusses how to troubleshoot problems that you might experience wh
 
 ## Prerequisites
 
-Ensure you have [Azure CLI](/cli/azure/install-azure-cli) installed.
+- Ensure you have [Azure CLI](/cli/azure/install-azure-cli) installed.
 
-Define environment variables for resource group and cluster name:
+- Define the environment variables for resource group and cluster name. Run the following command.
 
 ```
 export RESOURCE_GROUP="<your-resource-group>" 
 export AKS_CLUSTER="<your-aks-cluster>"
 ```
-
 
 ## Symptoms
 
@@ -52,7 +51,7 @@ You can't enable the Cost Analysis add-on on a cluster in which the [Azure Disk 
 
 Run the [az aks update][aks-update] command, and specify the `--enable-disk-driver` parameter. This parameter enables the Azure Disk CSI driver in AKS.
 
-First, define the environment variables for your resource group and AKS cluster (See Prerequisites).
+First, define the environment variables for your resource group and AKS cluster (see Prerequisites).
 
 Use Azure CLI to run the following command.
 
@@ -130,7 +129,7 @@ If the pod is stuck in the Pending state with the FailedScheduling error, the no
 
 ### Solution: Ensure there's sufficient allocatable memory
 
-The current memory request of the `cost-analysis-agent` pod is set to 500 MB. Ensure that there's sufficient allocatable memory for the pod to be scheduled
+The current memory request of the `cost-analysis-agent` pod is set to 500 MB. Ensure that there's sufficient allocatable memory for the pod to be scheduled.
 
 ## Cause 7: The cost-analysis-agent pod is running but not all containers are ready
 

@@ -68,7 +68,7 @@ Extension registration, package retrieval, policy restrictions, or extension rec
 
    Preserve the error, operation or correlation ID, and time of the failure before retrying. Don't share unfiltered `az k8s-extension show` output because it can contain protected configuration settings.
 
-1. The Agent Sandbox cluster extension is a standard extension. For package, Helm, or extension deployment errors, follow the **Standard extension or Kubernetes application: Helm-based deployment** guidance in [Troubleshoot errors when deploying AKS cluster extensions](cluster-extension-deployment-errors.md#identifying-the-extension-category).
+1. The Agent Sandbox cluster extension is a standard extension. For package, Helm, or extension deployment errors, follow the **Standard extension or Kubernetes application: Helm-based deployment** guidance in [Troubleshoot errors when deploying AKS cluster extensions](cluster-extension-deployment-errors.md#identify-the-extension-category).
 1. Check the in-cluster resources:
 
    ```bash
