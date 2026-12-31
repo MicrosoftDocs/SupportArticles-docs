@@ -34,12 +34,6 @@ additionalContent:
         - title: Dynamics 365 Finance
           summary: Troubleshooting articles for Dynamics 365 Finance
           url: finance/welcome-finance.yml
-        - title: Dynamics 365 Guides
-          summary: Troubleshooting articles for Dynamics 365 Guides
-          url: guides/welcome-guides.yml
-        - title: Dynamics 365 Remote Assist
-          summary: Troubleshooting articles for Dynamics 365 Remote Assist
-          url: remote-assist/welcome-remote-assist.yml
         - title: Dynamics 365 Sales
           summary: Troubleshooting articles for Dynamics 365 Sales
           url: sales/welcome-sales.yml
